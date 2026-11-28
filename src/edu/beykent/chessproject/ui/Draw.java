@@ -1,14 +1,13 @@
 package edu.beykent.chessproject.ui;
 
-	import java.awt.*;
+import java.awt.*;
 
-	import java.util.ArrayList;
-	import javax.swing.*;	
-	import java.io.*;
-	import javax.imageio.*;
+import java.util.ArrayList;
+import javax.swing.*;	
+import java.io.*;
+import javax.imageio.*;
 	
-	import edu.beykent.chessproject.game.*;
-	import pieces.*;
+import edu.beykent.chessproject.game.*;
 	
 public class Draw extends JPanel implements Runnable {
 	//Settings
@@ -35,6 +34,10 @@ public class Draw extends JPanel implements Runnable {
 	}
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
+		if (url == null) {
+			System.err.println("MISSING IMAGE: " + path);
+			return null;
+		}
 		return new ImageIcon(url).getImage();
 	}
 	
@@ -54,6 +57,7 @@ public class Draw extends JPanel implements Runnable {
 		game.setBlackBishopSprite(loadImage("/pieces/blackbishop.png"));
 		game.setBlackQueenSprite(loadImage("/pieces/blackqueen.png"));
 		game.setBlackKingSprite(loadImage("/pieces/blackking.png"));
+		
 		}
 	public void launchgame() {
 		gameThread = new Thread(this);
@@ -110,7 +114,6 @@ public class Draw extends JPanel implements Runnable {
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
 				Image img = game.getPieceImage(positionToUCI(row,col));
-				System.out.println("Image"+ img);
 				if (img != null) {
 					g2.drawImage(img, col * size, row * size, size, size, null);
 				}

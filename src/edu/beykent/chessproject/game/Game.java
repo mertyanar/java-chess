@@ -243,14 +243,22 @@ public class Game {
 		input = input.replace(" ","");
 		int inputColumn = (int)(input.charAt(0)) - (int)'a';
 		int inputRow = 8 - ((int)(input.charAt(1)) - (int)'0');
-		return getPiece(inputRow,inputColumn).getPieceChar();
+		Piece piece = getPiece(inputRow,inputColumn);
+		if (piece == null) {
+			return null;
+		}
+		return piece.getPieceChar();
 	}
 	
 	public Image getPieceImage(String input) {
 		input = input.replace(" ","");
 		int inputColumn = (int)(input.charAt(0)) - (int)'a';
 		int inputRow = 8 - ((int)(input.charAt(1)) - (int)'0');
-		return getPiece(inputRow,inputColumn).getImage();
+		Piece piece = getPiece(inputRow,inputColumn);
+		if (piece == null) {
+			return null;
+		}
+		return piece.getImage();
 	}
 	
 	//For example e2d4
