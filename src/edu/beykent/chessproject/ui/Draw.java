@@ -1,0 +1,123 @@
+package edu.beykent.chessproject.ui;
+
+	import java.awt.*;
+
+	import java.util.ArrayList;
+	import javax.swing.*;	
+	import java.io.*;
+	import javax.imageio.*;
+	
+	import edu.beykent.chessproject.game.*;
+	import pieces.*;
+	
+public class Draw extends JPanel implements Runnable {
+	//Settings
+	public static final int width = 1200;
+	public static final int height = 1200;
+	final int FPS = 60;
+	
+	Thread gameThread;
+	//Calls
+	Board board = new Board();
+	Game game = new Game();
+	
+	//colors
+	public static final int white = 0;
+	public static final int black = 1;
+	int currentColor = white;
+	
+	//Constructor
+	public Draw() {
+		setPreferredSize(new Dimension(width,height));
+		setBackground(Color.lightGray);
+		loadDrawings();
+		
+	}
+	private Image loadImage(String path) {
+		java.net.URL url = getClass().getResource(path);
+		if (url == null) {
+			System.err.println("MISSING IMAGE: " + path);
+			return null;
+		}
+		return new ImageIcon(url).getImage();
+	}
+	
+	private void loadDrawings() {
+		//white pieces
+		game.setWhitePawnSprite(loadImage("/pieces/whitepawn.png"));
+		game.setWhiteRookSprite(loadImage("/pieces/whiterook.png"));
+		game.setWhiteKnightSprite(loadImage("/pieces/whiteknight.png"));
+		game.setWhiteBishopSprite(loadImage("/pieces/whitebishop.png"));
+		game.setWhiteQueenSprite(loadImage("/pieces/whitequeen.png"));
+		game.setWhiteKingSprite(loadImage("/pieces/whiteking.png"));
+		
+		//black pieces
+		game.setBlackPawnSprite(loadImage("/pieces/blackpawn.png"));
+		game.setBlackRookSprite(loadImage("/pieces/blackrook.png"));
+		game.setBlackKnightSprite(loadImage("/pieces/blackknight.png"));
+		game.setBlackBishopSprite(loadImage("/pieces/blackbishop.png"));
+		game.setBlackQueenSprite(loadImage("/pieces/blackqueen.png"));
+		game.setBlackKingSprite(loadImage("/pieces/blackking.png"));
+		}
+	public void launchgame() {
+		gameThread = new Thread(this);
+		gameThread.start();
+	}
+	String positionToUCI(int row, int column) {
+        String uciRep = "";
+        uciRep += ((char)((int)'a' + column));
+        uciRep += (8 - row);
+        return uciRep;
+    }
+	public void setPieces() {
+		
+	}
+	//Loop Engine
+	@Override
+	public void run() {
+		//Loop
+		//drawInterval is 1 second measured in nanoseconds to keep it precise
+		double drawInterval = 1_000_000_000.0 / FPS;
+		double delta = 0;
+		long lastTime = System.nanoTime();
+			while (gameThread != null) {
+			  long currentTime = System.nanoTime();
+		     
+		      delta += (currentTime - lastTime) / drawInterval;
+		      lastTime = currentTime;
+	
+		if (delta >= 1) {
+			update();
+			repaint();
+			delta--;
+			}
+		try {
+			Thread.sleep(1);
+		} catch (InterruptedException e) {
+			return;
+		}
+		}
+	}
+	
+	// Brain
+	private void update() {
+	}
+	
+	//Draw
+	public void paintComponent(Graphics g) {
+		super.paintComponent(g);
+		
+		Graphics2D g2 = (Graphics2D)g;
+		board.draw(g2);
+		
+		int size = Board.square_size;
+		for (int row = 0; row < 8; row++) {
+			for (int col = 0; col < 8; col++) {
+				Image img = game.getPieceImage(positionToUCI(row,col));
+				if (img != null) {
+					g2.drawImage(img, col * size, row * size, size, size, null);
+				}
+			}
+		}
+	}
+}
