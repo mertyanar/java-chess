@@ -3,7 +3,6 @@ package edu.beykent.chessproject.game.pieces;
 import edu.beykent.chessproject.game.Move;
 import edu.beykent.chessproject.game.PieceSprites;
 
-//TODO: Fix En Passant
 public class Pawn extends Piece {
 	
 	public Pawn(boolean isWhite) {
@@ -23,7 +22,7 @@ public class Pawn extends Piece {
 				if (board[toRow][toColumn] != null) {
 					return null;
 				}
-				if (toRow == 7) {
+				if (toRow == 0) {
 					return new Move(Move.MoveType.Promotion,fromRow,fromColumn,toRow,toColumn,isWhite);
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
@@ -31,7 +30,7 @@ public class Pawn extends Piece {
 			
 			// White Pawn Double Step Move
 			if (fromRow == 6 && fromRow - toRow == 2 && toColumn - fromColumn == 0) {
-				if (board[toRow][toColumn] != null) {
+				if (board[toRow][toColumn] != null || board[toRow + 1][toColumn] != null) {
 					return null;
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
@@ -40,16 +39,16 @@ public class Pawn extends Piece {
 			//White Pawn Takes Normal
 			if(fromRow - toRow == 1 && Math.abs(toColumn - fromColumn) == 1 &&
 					board[toRow][toColumn] != null && board[toRow][toColumn].isWhite != isWhite) {
-				if (toRow == 7) {
+				if (toRow == 0) {
 					return new Move(Move.MoveType.Promotion,fromRow,fromColumn,toRow,toColumn,isWhite);
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 			
 			//White Pawn Takes enPassant
-			if(fromRow - toRow == 1 && Math.abs(toColumn - fromColumn) == 1 &&
-					board[toRow-1][toColumn] instanceof Pawn && board[toRow-1][toColumn].isWhite != isWhite
-					&& board[toRow-1][toColumn].justMoved) {
+			if(fromRow == 3 && fromRow - toRow == 1 && Math.abs(toColumn - fromColumn) == 1 && board[toRow][toColumn] == null &&
+					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite
+					&& board[fromRow][toColumn].justMoved) {
 				return new Move(Move.MoveType.EnPassant,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 			
@@ -61,7 +60,7 @@ public class Pawn extends Piece {
 				if (board[toRow][toColumn] != null) {
 					return null;
 				}
-				if (toRow == 0) {
+				if (toRow == 7) {
 					return new Move(Move.MoveType.Promotion,fromRow,fromColumn,toRow,toColumn,isWhite);
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
@@ -69,7 +68,7 @@ public class Pawn extends Piece {
 						
 			// Black Pawn Double Step Move
 			if (fromRow == 1 && fromRow - toRow == -2 && toColumn - fromColumn == 0) {
-				if (board[toRow][toColumn] != null) {
+				if (board[toRow][toColumn] != null || board[toRow - 1][toColumn] != null) {
 					return null;
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
@@ -78,16 +77,16 @@ public class Pawn extends Piece {
 			//Black Pawn Takes Normal
 			if(fromRow - toRow == -1 && Math.abs(toColumn - fromColumn) == 1 &&
 					board[toRow][toColumn] != null && board[toRow][toColumn].isWhite != isWhite) {
-				if (toRow == 0) {
+				if (toRow == 7) {
 					return new Move(Move.MoveType.Promotion,fromRow,fromColumn,toRow,toColumn,isWhite);
 				}
 				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 			
 			//Black Pawn Takes enPassant 
-			if(fromRow - toRow == -1 && Math.abs(toColumn - fromColumn) == 1 &&
-					board[toRow+1][toColumn] instanceof Pawn && board[toRow+1][toColumn].isWhite != isWhite &&
-					board[toRow+1][toColumn].justMoved) {
+			if(fromRow == 4 && fromRow - toRow == -1 && Math.abs(toColumn - fromColumn) == 1 && board[toRow][toColumn] == null &&
+					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite &&
+					board[fromRow][toColumn].justMoved) {
 				return new Move(Move.MoveType.EnPassant,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 		}

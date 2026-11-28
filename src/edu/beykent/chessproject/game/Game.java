@@ -1,6 +1,7 @@
 package edu.beykent.chessproject.game;
 
 import java.awt.Image;
+import java.util.ArrayList;
 
 import edu.beykent.chessproject.game.pieces.*;
 
@@ -18,8 +19,24 @@ import edu.beykent.chessproject.game.pieces.*;
 *		And uses (FEN) Forsyth-Edwards Notation style piece naming to represent pieces
 *  (P for Black pawn and p for White pawn)
 *  
-*  functions:
 *  
+*  Event Handling:
+*  - Game event handling:
+*  - implement GameEventListener interface
+*  - add GameEventListener to game using addGameEventListener(GameEventListener listener)
+*  
+*  NOTE: Most events currently dont work and they are here as placeholder
+*  - Game events
+	void onPieceTaken();
+	void onGameStart();
+	String onPromotion(); // Return FEN style piece name to notify players selection to promote pawn to (for example return R for rook)
+	void onWhiteWon();
+	void onBlackWon();
+	void onWhiteUnderCheck();
+	void onBlackUnderCheck();
+*  
+*  
+*  Functions:
 *  -Functions for turn order
 *   public boolean getIsWhitesTurn() //returns is it whites turn
 *   public void setWhitesTurn(boolean isWhitesTurn) // sets is it white's turn
@@ -66,8 +83,17 @@ import edu.beykent.chessproject.game.pieces.*;
 ************************************************************************************************************************/
 
 
-
 public class Game {
+	public interface GameEventListener{
+		void onPieceTaken();
+		void onGameStart();
+		String onPromotion();
+		void onWhiteWon();
+		void onBlackWon();
+		void onWhiteUnderCheck();
+		void onBlackUnderCheck();
+	}
+	ArrayList<GameEventListener> gameEventListeners;
 	Piece[][] board;
 	boolean isWhitesTurn;
 	
@@ -78,7 +104,12 @@ public class Game {
 	int blackKingColumn;
 	
 	public Game() {
+		gameEventListeners = new ArrayList<GameEventListener>();
 		createDefaultBoard();
+	}
+	
+	public void addGameEventListener(GameEventListener listener) {
+		gameEventListeners.add(listener);
 	}
 	
 	public Image getWhitePawnSprite() {
@@ -530,10 +561,22 @@ public class Game {
 		case Move.MoveType.KingSideCastling:
 			break;
 		case Move.MoveType.Promotion:
-			//TODO: Implement asking for which piece to promote to
-			setPiece(new Queen(move.isWhite),move.toRow,move.toColumn);
+			String promoteInput = onPromotionEvent();
+			if (promoteInput == "") {
+				setPiece(new Queen(move.isWhite),move.toRow,move.toColumn);
+			}
+			else {
+				if(move.isWhite) {
+					setPiece(promoteInput.toUpperCase().charAt(0),move.toRow,move.toColumn);
+				}
+				else {
+					setPiece(promoteInput.toLowerCase().charAt(0),move.toRow,move.toColumn);
+				}
+			}
+			break;
 		case Move.MoveType.EnPassant:
-			setPiece(null,move.fromColumn,move.toColumn);
+			setPiece(null,move.fromRow,move.toColumn);
+			break;
 		default:
 			System.out.println("Unrecognized move type");
 			break;
@@ -555,6 +598,75 @@ public class Game {
 		return false;
 	}
 	
+	//Event Handling
+	String onPromotionEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return "";
+		}
+		String promoteToPiece = "";
+		for (GameEventListener eventListener: gameEventListeners) {
+			String input = eventListener.onPromotion();
+			if(input == "") {
+				continue;
+			}
+			promoteToPiece = input;
+		}
+		return promoteToPiece;
+	}
+	
+	void whiteWonEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onBlackWon();
+		}
+	}
+
+	void blackWonEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onBlackWon();
+		}
+	}
+
+	void onPieceTakenEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onPieceTaken();
+		}
+	}
+
+	void onGameStartEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onGameStart();
+		}
+	}
+
+	void onWhiteUnderCheckEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onWhiteUnderCheck();
+		}
+	}
+
+	void onBlackUnderCheckEvent() {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onBlackUnderCheck();
+		}
+	}
 	//DEBUG CODE
 	public void printBoardHeader() {
 		if(isWhitesTurn) {
