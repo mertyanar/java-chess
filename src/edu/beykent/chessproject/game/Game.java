@@ -105,6 +105,13 @@ public class Game {
 		onGameStartEvent();
 		createDefaultBoard();
 	}
+
+	public String positionToUCI(int row, int column) {
+		String uciRep = "";
+		uciRep += ((char)((int)'a' + column));
+		uciRep += (8 - row);
+		return uciRep;
+	}
 	
 	public void addGameEventListener(GameEventListener listener) {
 		gameEventListeners.add(listener);
@@ -687,13 +694,6 @@ public class Game {
 			}
 			System.out.print("\n");
 		}
-	}
-	
-	String positionToUCI(int row, int column) {
-		String uciRep = "";
-		uciRep += ((char)((int)'a' + column));
-		uciRep += (8 - row);
-		return uciRep;
 	}
 	
 	public void visualizePieceMovement(String input) {
