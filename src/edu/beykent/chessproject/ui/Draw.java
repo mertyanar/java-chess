@@ -30,7 +30,7 @@ public class Draw extends JPanel implements Runnable {
 		setPreferredSize(new Dimension(width,height));
 		setBackground(Color.lightGray);
 		loadDrawings();
-		
+		game.createDefaultBoard();
 	}
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
@@ -42,6 +42,7 @@ public class Draw extends JPanel implements Runnable {
 	}
 	
 	private void loadDrawings() {
+		System.out.print("Loaded");
 		//white pieces
 		game.setWhitePawnSprite(loadImage("/pieces/whitepawn.png"));
 		game.setWhiteRookSprite(loadImage("/pieces/whiterook.png"));
