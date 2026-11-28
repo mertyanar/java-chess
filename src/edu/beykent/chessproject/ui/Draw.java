@@ -35,10 +35,6 @@ public class Draw extends JPanel implements Runnable {
 	}
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
-		if (url == null) {
-			System.err.println("MISSING IMAGE: " + path);
-			return null;
-		}
 		return new ImageIcon(url).getImage();
 	}
 	
@@ -114,6 +110,7 @@ public class Draw extends JPanel implements Runnable {
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
 				Image img = game.getPieceImage(positionToUCI(row,col));
+				System.out.println("Image"+ img);
 				if (img != null) {
 					g2.drawImage(img, col * size, row * size, size, size, null);
 				}

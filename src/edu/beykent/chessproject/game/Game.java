@@ -241,15 +241,15 @@ public class Game {
 	
 	public String getPiece(String input) {
 		input = input.replace(" ","");
-		int inputColumn = (int)(input.charAt(1)) - (int)'a';
-		int inputRow = 8 - ((int)(input.charAt(2)) - (int)'0');
+		int inputColumn = (int)(input.charAt(0)) - (int)'a';
+		int inputRow = 8 - ((int)(input.charAt(1)) - (int)'0');
 		return getPiece(inputRow,inputColumn).getPieceChar();
 	}
 	
 	public Image getPieceImage(String input) {
 		input = input.replace(" ","");
-		int inputColumn = (int)(input.charAt(1)) - (int)'a';
-		int inputRow = 8 - ((int)(input.charAt(2)) - (int)'0');
+		int inputColumn = (int)(input.charAt(0)) - (int)'a';
+		int inputRow = 8 - ((int)(input.charAt(1)) - (int)'0');
 		return getPiece(inputRow,inputColumn).getImage();
 	}
 	
@@ -281,53 +281,32 @@ public class Game {
 	}
 	
 	public void createDefaultBoard() {
-		isWhitesTurn = true;
-		this.board = new Piece[8][8];
-		
-		whiteKingRow = 7;
-		whiteKingColumn = 3;
-		blackKingRow = 0;
-		blackKingColumn = 3;
-		
-		//White
-		board[7][0] = new Rook(true);
-		board[7][1] = new Knight(true);
-		board[7][2] = new Bishop(true);
-		board[7][3] = new King(true);
-		board[7][4] = new Queen(true);
-		board[7][5] = new Bishop(true);
-		board[7][6] = new Knight(true);
-		board[7][7] = new Rook(true);
-		
-		board[6][0] = new Pawn(true);
-		board[6][1] = new Pawn(true);
-		board[6][2] = new Pawn(true);
-		board[6][3] = new Pawn(true);
-		board[6][4] = new Pawn(true);
-		board[6][5] = new Pawn(true);
-		board[6][6] = new Pawn(true);
-		board[6][7] = new Pawn(true);
-		
-		//Black
-		board[0][0] = new Rook(false);
-		board[0][1] = new Knight(false);
-		board[0][2] = new Bishop(false);
-		board[0][3] = new King(false);
-		board[0][4] = new Queen(false);
-		board[0][5] = new Bishop(false);
-		board[0][6] = new Knight(false);
-		board[0][7] = new Rook(false);
-		
-		board[1][0] = new Pawn(false);
-		board[1][1] = new Pawn(false);
-		board[1][2] = new Pawn(false);
-		board[1][3] = new Pawn(false);
-		board[1][4] = new Pawn(false);
-		board[1][5] = new Pawn(false);
-		board[1][6] = new Pawn(false);
-		board[1][7] = new Pawn(false);
-		
-	}
+        isWhitesTurn = true;
+        this.board = new Piece[8][8];
+
+        whiteKingRow = 7;
+        whiteKingColumn = 4;
+        blackKingRow = 0;
+        blackKingColumn = 4;
+
+        String[] startingLayout = {
+            "rnbqkbnr",
+            "pppppppp",
+            "........",
+            "........",
+            "........",
+            "........",
+            "PPPPPPPP",
+            "RNBQKBNR"
+        };
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                setPiece(startingLayout[row].charAt(col), row, col);
+            }
+        }
+    }
+
 	
 	void setPiece(char FENchar, int row, int column) {
 		switch(FENchar) {

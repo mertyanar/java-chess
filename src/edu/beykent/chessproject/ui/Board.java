@@ -11,11 +11,11 @@ public class Board {
 	
 	public void draw(Graphics2D g2) {
 		//RGB color
-		Boolean color;
+		boolean color = false;
 		
 		for(int row = 0; row < max_rows; row++) {
 		for(int column = 0; column < max_coloums; column++ ) {
-			if(color = false ) {
+			if(color == false ) {
 				//light color
 				g2.setColor(new Color(174, 187, 214));
 				color = true;
@@ -27,7 +27,7 @@ public class Board {
 		//x y width height
 			g2.fillRect(column*square_size, row*square_size, square_size , square_size);
 		}
-		if (color = false) {
+		if (color == false) {
 			color = true;
 		}
 		else {
