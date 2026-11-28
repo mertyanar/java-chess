@@ -28,7 +28,7 @@ public class Main implements GameEventListener{
 	}
 
 	@Override
-	public void onPieceTaken() {
+	public void onPieceTaken(String takenOn) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -46,25 +46,19 @@ public class Main implements GameEventListener{
 	}
 
 	@Override
-	public void onWhiteWon() {
+	public void onGameOver(String gameState) {
 		// TODO Auto-generated method stub
 		
 	}
 
 	@Override
-	public void onBlackWon() {
+	public void onUnderCheck(String team) {
 		// TODO Auto-generated method stub
 		
 	}
 
 	@Override
-	public void onWhiteUnderCheck() {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onBlackUnderCheck() {
+	public void onPieceMoved(String movedFrom, String movedTo) {
 		// TODO Auto-generated method stub
 		
 	}

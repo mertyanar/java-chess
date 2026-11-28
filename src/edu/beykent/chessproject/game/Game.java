@@ -27,14 +27,12 @@ import edu.beykent.chessproject.game.pieces.*;
 *  
 *  NOTE: Most events currently dont work and they are here as placeholder
 *  - Game events
-	void onPieceTaken();
+	void onPieceTaken(String takenOn);
 	void onGameStart();
 	String onPromotion(); // Return FEN style piece name to notify players selection to promote pawn to (for example return R for rook)
-	void onWhiteWon();
-	void onBlackWon();
-	void onWhiteUnderCheck();
-	void onBlackUnderCheck();
-*  
+	void onGameOver(String gameState); // gameState = WW (WhiteWon), BW (BlackWon), D (Draw)
+	void onUnderCheck(String team); // team = W (White), B (Black)
+	void onPieceMoved(String movedFrom, String movedTo);
 *  
 *  Functions:
 *  -Functions for turn order
@@ -85,13 +83,12 @@ import edu.beykent.chessproject.game.pieces.*;
 
 public class Game {
 	public interface GameEventListener{
-		void onPieceTaken();
+		void onPieceTaken(String takenOn);
 		void onGameStart();
 		String onPromotion();
-		void onWhiteWon();
-		void onBlackWon();
-		void onWhiteUnderCheck();
-		void onBlackUnderCheck();
+		void onGameOver(String gameState); // gameState = WW (WhiteWon), BW (BlackWon), D (Draw)
+		void onUnderCheck(String team); // team = W (White), B (Black)
+		void onPieceMoved(String movedFrom, String movedTo);
 	}
 	ArrayList<GameEventListener> gameEventListeners;
 	Piece[][] board;
@@ -105,6 +102,7 @@ public class Game {
 	
 	public Game() {
 		gameEventListeners = new ArrayList<GameEventListener>();
+		onGameStartEvent();
 		createDefaultBoard();
 	}
 	
@@ -532,7 +530,10 @@ public class Game {
 		if (move == null) {
 			return;
 		}
-
+		onPieceMovedEvent(positionToUCI(move.fromRow,move.fromColumn),positionToUCI(move.toRow,move.toColumn));
+		if (board[move.toRow][move.toColumn] != null) {
+			onPieceTakenEvent(positionToUCI(move.toRow,move.toColumn));
+		}
 		board[move.toRow][move.toColumn] = board[move.fromRow][move.fromColumn];
 		board[move.fromRow][move.fromColumn] = null;
 			
@@ -598,6 +599,7 @@ public class Game {
 		return false;
 	}
 	
+	
 	//Event Handling
 	String onPromotionEvent() {
 		if (gameEventListeners.isEmpty()) {
@@ -614,30 +616,21 @@ public class Game {
 		return promoteToPiece;
 	}
 	
-	void whiteWonEvent() {
+	void onGameOverEvent(String gameOverState) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onBlackWon();
+			eventListener.onGameOver(gameOverState);
 		}
 	}
 
-	void blackWonEvent() {
+	void onPieceTakenEvent(String takenAt) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onBlackWon();
-		}
-	}
-
-	void onPieceTakenEvent() {
-		if (gameEventListeners.isEmpty()) {
-			return;
-		}
-		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onPieceTaken();
+			eventListener.onPieceTaken(takenAt);
 		}
 	}
 
@@ -650,23 +643,24 @@ public class Game {
 		}
 	}
 
-	void onWhiteUnderCheckEvent() {
+	void onUnderCheckEvent(String team) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onWhiteUnderCheck();
+			eventListener.onUnderCheck(team);;
+		}
+	}
+	
+	void onPieceMovedEvent(String from, String to) {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onPieceMoved(from,to);;
 		}
 	}
 
-	void onBlackUnderCheckEvent() {
-		if (gameEventListeners.isEmpty()) {
-			return;
-		}
-		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onBlackUnderCheck();
-		}
-	}
 	//DEBUG CODE
 	public void printBoardHeader() {
 		if(isWhitesTurn) {
@@ -695,6 +689,13 @@ public class Game {
 		}
 	}
 	
+	String positionToUCI(int row, int column) {
+		String uciRep = "";
+		uciRep += ((char)((int)'a' + column));
+		uciRep += (8 - row);
+		return uciRep;
+	}
+	
 	public void visualizePieceMovement(String input) {
 		input = input.replace(" ","");
 		int inputColumn = (int)(input.charAt(0)) - (int)'a';
@@ -720,8 +721,9 @@ public class Game {
 			for (int boardColumn = 0; boardColumn < 8; boardColumn ++) {
 				Piece piece = board[boardRow][boardColumn];
 				if(isMoveValid(row,column,boardRow,boardColumn)) {;
-					System.out.print((char)((int)'a' + boardColumn));
-					System.out.print(8 - boardRow);
+					System.out.print(positionToUCI(boardRow,boardColumn));
+					//System.out.print((char)((int)'a' + boardColumn));
+					//System.out.print(8 - boardRow);
 				} else if(piece == null) {
 					System.out.print("__");
 				}else {
