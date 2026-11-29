@@ -58,7 +58,7 @@ public class Main implements GameEventListener{
 	}
 
 	@Override
-	public void onPieceMoved(String movedFrom, String movedTo) {
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo) {
 		// TODO Auto-generated method stub
 		
 	}

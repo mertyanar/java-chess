@@ -29,10 +29,12 @@ import edu.beykent.chessproject.game.pieces.*;
 *  - Game events
 	void onPieceTaken(String takenOn);
 	void onGameStart();
-	String onPromotion(); // Return FEN style piece name to notify players selection to promote pawn to (for example return R for rook)
+	String onPromotion(); // Return FEN style piece name to notify players selection to promote pawn to
+	//(for example return R for rook) Capitalization is not important
 	void onGameOver(String gameState); // gameState = WW (WhiteWon), BW (BlackWon), D (Draw)
 	void onUnderCheck(String team); // team = W (White), B (Black)
-	void onPieceMoved(String movedFrom, String movedTo);
+	void onPieceMoved(String movedFrom, String movedTo, String promotedTo); //promatedTo is "" if piece hasnt
+	promated to another piece
 *  
 *  Functions:
 *  -Functions for turn order
@@ -88,7 +90,7 @@ public class Game {
 		String onPromotion();
 		void onGameOver(String gameState); // gameState = WW (WhiteWon), BW (BlackWon), D (Draw)
 		void onUnderCheck(String team); // team = W (White), B (Black)
-		void onPieceMoved(String movedFrom, String movedTo);
+		void onPieceMoved(String movedFrom, String movedTo, String promotedTo);
 	}
 	ArrayList<GameEventListener> gameEventListeners;
 	Piece[][] board;
@@ -402,7 +404,8 @@ public class Game {
 			return false;
 		}
 		
-		if (pieceSelected.isMoveValid(board,fromRow,fromColumn,toRow,toColumn) != null) {
+		Move simulatingMove = pieceSelected.isMoveValid(board,fromRow,fromColumn,toRow,toColumn);
+		if (simulatingMove != null) {
 			board[toRow][toColumn] = board[fromRow][fromColumn];
 			board[fromRow][fromColumn] = null;
 			
@@ -524,7 +527,6 @@ public class Game {
 		if (move == null) {
 			return;
 		}
-		onPieceMovedEvent(positionToUCI(move.fromRow,move.fromColumn),positionToUCI(move.toRow,move.toColumn));
 		if (board[move.toRow][move.toColumn] != null) {
 			onPieceTakenEvent(positionToUCI(move.toRow,move.toColumn));
 		}
@@ -548,24 +550,32 @@ public class Game {
 			blackKingColumn = move.toColumn;
 		}
 		
+		String promatedTo = "";
+		
 		switch(move.moveType) {
 		case Move.MoveType.Normal:
 			break;
 		case Move.MoveType.QueenSideCastling:
+			board[move.toRow][move.toColumn + 1] = board[move.toRow][move.toColumn - 2];
+			board[move.toRow][move.toColumn - 2] = null;
+			board[move.toRow][move.toColumn + 1].moved();
 			break;
 		case Move.MoveType.KingSideCastling:
+			board[move.toRow][move.toColumn - 1] = board[move.toRow][move.toColumn + 1];
+			board[move.toRow][move.toColumn + 1] = null;
+			board[move.toRow][move.toColumn - 1].moved();
 			break;
 		case Move.MoveType.Promotion:
-			String promoteInput = onPromotionEvent();
-			if (promoteInput == "") {
+			promatedTo = onPromotionEvent().toLowerCase();
+			if (promatedTo == "") {
 				setPiece(new Queen(move.isWhite),move.toRow,move.toColumn);
 			}
 			else {
 				if(move.isWhite) {
-					setPiece(promoteInput.toUpperCase().charAt(0),move.toRow,move.toColumn);
+					setPiece(promatedTo.toUpperCase().charAt(0),move.toRow,move.toColumn);
 				}
 				else {
-					setPiece(promoteInput.toLowerCase().charAt(0),move.toRow,move.toColumn);
+					setPiece(promatedTo.charAt(0),move.toRow,move.toColumn);
 				}
 			}
 			break;
@@ -577,6 +587,7 @@ public class Game {
 			break;
 		}
 		
+		onPieceMovedEvent(positionToUCI(move.fromRow,move.fromColumn),positionToUCI(move.toRow,move.toColumn),promatedTo);
 		isWhitesTurn = !isWhitesTurn;
 	}
 
@@ -646,12 +657,12 @@ public class Game {
 		}
 	}
 	
-	void onPieceMovedEvent(String from, String to) {
+	void onPieceMovedEvent(String from, String to, String promatedTo) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onPieceMoved(from,to);;
+			eventListener.onPieceMoved(from,to,promatedTo);;
 		}
 	}
 

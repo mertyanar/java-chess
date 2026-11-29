@@ -4,7 +4,6 @@ import edu.beykent.chessproject.game.Move;
 import edu.beykent.chessproject.game.PieceSprites;
 //TODO: add this kind of commenting to other classes too
 //TODO: I WILL %100 FORGET IT THO
-//TODO: Oh and add castling
 public class King extends Piece {
 	public King(boolean isWhite) {
 		super(isWhite,"K");
@@ -43,14 +42,14 @@ public class King extends Piece {
 			return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);	
 		}
 		
-		//Check for castling Queen Side
+		//Check for castling King Side
 		if(!hasMoved && toColumn - fromColumn == 2 && toRow == fromRow && !board[fromRow][7].hasMoved) {
-			return new Move(Move.MoveType.QueenSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
+			return new Move(Move.MoveType.KingSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
 		}
 		
-		//Check for castling King Side
+		//Check for castling Queen Side
 		if(!hasMoved && toColumn - fromColumn == -2 && toRow == fromRow && !board[fromRow][0].hasMoved) {
-			return new Move(Move.MoveType.KingSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
+			return new Move(Move.MoveType.QueenSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
 		}
 		return null;
 	}
