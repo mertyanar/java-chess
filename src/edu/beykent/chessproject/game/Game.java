@@ -54,6 +54,7 @@ import edu.beykent.chessproject.game.pieces.*;
 *	public boolean isWhiteInCheck()
 *	public boolean isBlackInCheck()
 	public Boolean hasLegalMoves(Boolean isWhite)
+	public String positionToUCI(int row, int column) // Returns the move in UCI style like d2 
 *
 *  -Functions for UI settings (No piece has image to represent and path for their images must be declared using these functions)
 *   public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
@@ -86,14 +87,6 @@ import edu.beykent.chessproject.game.pieces.*;
 
 
 public class Game {
-	public interface GameEventListener{
-		void onPieceTaken(String takenOn);
-		void onGameStart();
-		String onPromotion();
-		void onGameOver(String gameState); // gameState = WW (WhiteWon), BW (BlackWon), D (Draw)
-		void onUnderCheck(String team); // team = W (White), B (Black)
-		void onPieceMoved(String movedFrom, String movedTo, String promotedTo);
-	}
 	ArrayList<GameEventListener> gameEventListeners;
 	Piece[][] board;
 	boolean isWhitesTurn;

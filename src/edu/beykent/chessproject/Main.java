@@ -2,8 +2,7 @@ package edu.beykent.chessproject;
 
 import java.util.Scanner;
 
-import edu.beykent.chessproject.game.Game;
-import edu.beykent.chessproject.game.Game.GameEventListener;
+import edu.beykent.chessproject.game.*;
 
 public class Main implements GameEventListener{
 	String isGameOver;
