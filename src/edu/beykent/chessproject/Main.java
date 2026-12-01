@@ -25,6 +25,7 @@ public class Main implements GameEventListener{
 			game.createBoardFromFen(fen);
 		}
 		while (true) {
+			game.printBoard();
 			if (isGameOver == "WW") {
 				System.out.print("White Won");
 				break;
@@ -37,7 +38,6 @@ public class Main implements GameEventListener{
 				System.out.print("Draw");
 				break;
 			}
-			game.printBoard();
 			System.out.print("Select Piece: ");
 			String from = sc.nextLine();
 			game.visualizePieceMovement(from);
@@ -71,7 +71,7 @@ public class Main implements GameEventListener{
 
 	@Override
 	public void onGameOver(String gameState) {
-		// TODO Auto-generated method stub
+		isGameOver = gameState;
 		
 	}
 
