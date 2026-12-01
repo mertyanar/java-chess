@@ -318,6 +318,7 @@ public class Game {
 
         board = new Piece[8][8];
         lastMove = null;
+        
         String ranks[] = parts[0].split("/");
         if (ranks.length != 8) {
         	return;
