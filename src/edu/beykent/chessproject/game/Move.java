@@ -5,12 +5,12 @@ public class Move {
 		Normal,DoublePawn,EnPassant,KingSideCastling,QueenSideCastling,Promotion
 	}
 
-	MoveType moveType;
-	int fromRow;
-	int fromColumn;
-	int toRow;
-	int toColumn;
-	boolean isWhite;
+	private MoveType moveType;
+	private int fromRow;
+	private int fromColumn;
+	private int toRow;
+	private int toColumn;
+	private boolean isWhite;
 
 	public Move(MoveType moveType, int fromRow, int fromColumn, int toRow, int toColumn, boolean isWhite) {
 		setMoveType(moveType);

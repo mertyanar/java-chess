@@ -5,10 +5,6 @@ import java.util.ArrayList;
 
 import edu.beykent.chessproject.game.pieces.*;
 
-//TODO: Write the rest of documentation Too bored to do that rn
-//TODO: Clean the code
-//TODO: Change the boolean functions to return Move counterparts
-//TODO: FIX EN PASSANT AND DELETE JUST MOVED
 /***********************************************************************************************************************
 *
 *	GAME CLASS DOCUMENTATION
@@ -451,6 +447,10 @@ public class Game {
 		}
 	}
 	
+	void deletePiece(int row, int column) {
+		setPiece('-',row,column);
+	}
+	
 	void setPiece(char FENchar, int row, int column) {
 		switch(FENchar) {
 		case 'P':
@@ -490,6 +490,9 @@ public class Game {
 		case 'k':
 			board[row][column] = new King(false);
 			break;
+		case '-':
+			board[row][column] = null;
+			break;
 		default:
 			board[row][column] = null;
 			break;
@@ -505,17 +508,17 @@ public class Game {
 	}
 	
 	Image getPieceImage(int row, int column) {
-		if(board[row][column] == null) {
+		if(getPiece(row,column) == null) {
 			return null;
 		}
-		return board[row][column].getImage();
+		return getPiece(row,column).getImage();
 	}
 	
 	String getPieceText(int row, int column) {
-		if(board[row][column] == null) {
+		if(getPiece(row,column) == null) {
 			return "";
 		}
-		return board[row][column].toString();
+		return getPiece(row,column).toString();
 	}
 	
 	boolean isPointNotInBoard(int point) {
@@ -534,8 +537,8 @@ public class Game {
 			return null;
 		}
 		
-		Piece pieceSelected = board[fromRow][fromColumn];
-		Piece pieceCaptured = board[toRow][toColumn];
+		Piece pieceSelected = getPiece(fromRow,fromColumn);
+		Piece pieceCaptured = getPiece(toRow,toColumn);
 		Piece enPassantCaptured = null;
 		
 		if (pieceSelected == null) {
@@ -544,7 +547,7 @@ public class Game {
 		
 		Move playedMove = pieceSelected.isMoveValid(board,fromRow,fromColumn,toRow,toColumn);
 		if (playedMove != null) {
-			if (playedMove.moveType == Move.MoveType.KingSideCastling) {
+			if (playedMove.getMoveType() == Move.MoveType.KingSideCastling) {
 				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn())) {
 					return null;
 				}
@@ -555,7 +558,7 @@ public class Game {
 					return null;
 				}
 			}
-			else if (playedMove.moveType == Move.MoveType.QueenSideCastling) {
+			else if (playedMove.getMoveType() == Move.MoveType.QueenSideCastling) {
 				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn())) {
 					return null;
 				}
@@ -566,14 +569,15 @@ public class Game {
 					return null;
 				}
 			}
-			else if (playedMove.moveType == Move.MoveType.EnPassant) {
+			else if (playedMove.getMoveType() == Move.MoveType.EnPassant) {
 				if (lastMove == null) {
 					return null;
 				}
-				if (playedMove.getFromRow() != lastMove.getToRow() || playedMove.getToColumn() != lastMove.getToColumn() || lastMove.moveType != Move.MoveType.DoublePawn){
+				if (playedMove.getFromRow() != lastMove.getToRow() || playedMove.getToColumn() != lastMove.getToColumn() || lastMove.getMoveType() != Move.MoveType.DoublePawn){
 					return null;
 				}
 				enPassantCaptured = board[fromRow][toColumn];
+				deletePiece(fromRow,toColumn);
 				board[fromRow][toColumn] = null;
 			}
 			
@@ -600,10 +604,10 @@ public class Game {
 				isKingInCheck = isPieceUnderAttack(false,simBlackKingRow,simBlackKingColumn);
 			}
 			
-			board[fromRow][fromColumn] = pieceSelected;
-			board[toRow][toColumn] = pieceCaptured;
+			setPiece(pieceSelected,fromRow,fromColumn);
+			setPiece(pieceCaptured,toRow,toColumn);
 			if (enPassantCaptured != null) {
-				board[fromRow][toColumn] = enPassantCaptured;
+				setPiece(enPassantCaptured,fromRow,toColumn);
 			}
 			
 			if (!isKingInCheck) {
@@ -617,7 +621,7 @@ public class Game {
 		if(isPointNotInBoard(fromRow) || isPointNotInBoard(fromColumn) || isPointNotInBoard(toRow) || isPointNotInBoard(toColumn)) {
 			return null;
 		}
-		Piece piece = board[fromRow][fromColumn];
+		Piece piece = getPiece(fromRow,fromColumn);
 		if (piece == null) {
 			return null;
 		}
@@ -631,7 +635,7 @@ public class Game {
 		if(isPointNotInBoard(fromRow) || isPointNotInBoard(fromColumn) || isPointNotInBoard(toRow) || isPointNotInBoard(toColumn)) {
 			return false;
 		}
-		Piece piece = board[fromRow][fromColumn];
+		Piece piece = getPiece(fromRow,fromColumn);
 		if (piece == null) {
 			return false;
 		}
@@ -653,64 +657,70 @@ public class Game {
 		if (move == null) {
 			return;
 		}
-		if (board[move.toRow][move.toColumn] != null) {
-			onPieceTakenEvent(positionToUCI(move.toRow,move.toColumn));
+		if (getPiece(move.getToRow(),move.getToColumn()) != null) {
+			onPieceTakenEvent(positionToUCI(move.getToRow(),move.getToColumn()));
 		}
-		if (move.getMoveType() == move.moveType.EnPassant) {
-			onPieceTakenEvent(positionToUCI(move.fromRow,move.toColumn));
+		if (move.getMoveType() == Move.MoveType.EnPassant) {
+			onPieceTakenEvent(positionToUCI(move.getFromRow(),move.getToColumn()));
 		}
-		board[move.toRow][move.toColumn] = board[move.fromRow][move.fromColumn];
-		board[move.fromRow][move.fromColumn] = null;
+		
+		Piece pieceToMove = getPiece(move.getFromRow(),move.getFromColumn());
+		setPiece(pieceToMove,move.getToRow(),move.getToColumn());
+		deletePiece(move.getFromRow(),move.getFromColumn());
 			
 		lastMove = move;
 			
-		board[move.toRow][move.toColumn].moved();
-		if (move.fromRow == whiteKingRow && move.fromColumn == whiteKingColumn) {
-			whiteKingRow = move.toRow;
-			whiteKingColumn = move.toColumn;
-		}else if (move.fromRow == blackKingRow && move.fromColumn == blackKingColumn) {
-			blackKingRow = move.toRow;
-			blackKingColumn = move.toColumn;
+		pieceToMove.moved();
+		if (move.getFromRow() == whiteKingRow && move.getFromColumn() == whiteKingColumn) {
+			whiteKingRow = move.getToRow();
+			whiteKingColumn = move.getToColumn();
+		}else if (move.getFromRow() == blackKingRow && move.getFromColumn() == blackKingColumn) {
+			blackKingRow = move.getToRow();
+			blackKingColumn = move.getToColumn();
 		}
 		
 		String promatedTo = "q";
 		
-		switch(move.moveType) {
+		switch(move.getMoveType()) {
 		case Move.MoveType.Normal:
 			break;
+		case Move.MoveType.DoublePawn:
+			break;
 		case Move.MoveType.QueenSideCastling:
-			board[move.toRow][move.toColumn + 1] = board[move.toRow][move.toColumn - 2];
-			board[move.toRow][move.toColumn - 2] = null;
-			board[move.toRow][move.toColumn + 1].moved();
+			Piece rookQueenSide = getPiece(move.getToRow(), 0);
+			setPiece(rookQueenSide,move.getFromRow(), 3);
+			deletePiece(move.getToRow(), 0);
+			rookQueenSide.moved();
 			break;
 		case Move.MoveType.KingSideCastling:
-			board[move.toRow][move.toColumn - 1] = board[move.toRow][move.toColumn + 1];
-			board[move.toRow][move.toColumn + 1] = null;
-			board[move.toRow][move.toColumn - 1].moved();
+			Piece rookKingSide = getPiece(move.getToRow(), 7);
+			setPiece(rookKingSide,move.getFromRow(), 5);
+			deletePiece(move.getToRow(), 7);
+			rookKingSide.moved();
 			break;
 		case Move.MoveType.Promotion:
 			promatedTo = onPromotionEvent().toLowerCase();
 			if (promatedTo.isBlank()) {
-				setPiece(new Queen(move.isWhite),move.toRow,move.toColumn);
+				setPiece(new Queen(move.getIsWhite()),move.getToRow(),move.getToColumn());
 			}
 			else {
-				if(move.isWhite) {
-					setPiece(promatedTo.toUpperCase().charAt(0),move.toRow,move.toColumn);
+				if(move.getIsWhite()) {
+					setPiece(promatedTo.toUpperCase().charAt(0),move.getToRow(),move.getToColumn());
 				}
 				else {
-					setPiece(promatedTo.charAt(0),move.toRow,move.toColumn);
+					setPiece(promatedTo.charAt(0),move.getToRow(),move.getToColumn());
 				}
 			}
 			break;
 		case Move.MoveType.EnPassant:
-			setPiece(null,move.fromRow,move.toColumn);
+			setPiece(null,move.getFromRow(),move.getToColumn());
 			break;
 		default:
 			System.out.println("Unrecognized move type");
 			break;
 		}
 		
-		onPieceMovedEvent(positionToUCI(move.fromRow,move.fromColumn),positionToUCI(move.toRow,move.toColumn),promatedTo);
+		onPieceMovedEvent(positionToUCI(move.getFromRow(),move.getFromColumn()),positionToUCI(move.getToRow(),move.getToColumn()),promatedTo);
 		isWhitesTurn = !isWhitesTurn;
 		evaluateGameState();
 	}
@@ -718,10 +728,10 @@ public class Game {
 	boolean isPieceUnderAttack(boolean isWhite, int row, int column) {
 		for(int r = 0; r < 8; r++) {
 			for(int c = 0; c < 8; c++) {
-				if(board[r][c] == null || board[r][c].getIsWhite() == isWhite) {
+				if(getPiece(r,c) == null || getPiece(r,c).getIsWhite() == isWhite) {
 					continue;
 				}
-				if(board[r][c].isMoveValid(board,r, c, row, column) != null)
+				if(getPiece(r,c).isMoveValid(board,r, c, row, column) != null)
 					return true;
 			}
 		}
@@ -806,7 +816,7 @@ public class Game {
 			System.out.print(8 - r);
 			System.out.print("|");
 			for (int c = 0; c < 8; c++) {
-				Piece piece = board[r][c];
+				Piece piece = getPiece(r,c);
 				if(piece == null) {
 					System.out.print("__");
 				} else {
@@ -831,7 +841,7 @@ public class Game {
 			printBoard();
 			return;
 		}
-		if(board[row][column] == null) {
+		if(getPiece(row,column) == null) {
 			System.out.println("No Piece detected at given position");
 			printBoard();
 			return;
@@ -844,8 +854,6 @@ public class Game {
 				Piece piece = board[boardRow][boardColumn];
 				if(isMoveValid(row,column,boardRow,boardColumn)) {;
 					System.out.print(positionToUCI(boardRow,boardColumn));
-					//System.out.print((char)((int)'a' + boardColumn));
-					//System.out.print(8 - boardRow);
 				} else if(piece == null) {
 					System.out.print("__");
 				}else {

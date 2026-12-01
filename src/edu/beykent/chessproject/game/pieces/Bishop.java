@@ -31,6 +31,7 @@ public class Bishop extends Piece {
 			return null;
 		}
 		
+		//Check if obstacles on the way
 		if(isObstaclesOnTheWay(board,fromRow,fromColumn,toRow,toColumn)) {
 			return null;
 		}

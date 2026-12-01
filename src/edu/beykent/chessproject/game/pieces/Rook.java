@@ -26,10 +26,11 @@ public class Rook extends Piece {
 			return null;
 		}
 		
-		//Check if move is possible
+		// Check if move is possible
 		if(fromRow - toRow != 0 && fromColumn - toColumn != 0) {
 			return null;
 		}
+		// Check if obstacles on the way
 		if(isObstaclesOnTheWay(board,fromRow,fromColumn,toRow,toColumn)) {
 			return null;
 		}
