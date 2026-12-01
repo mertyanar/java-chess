@@ -17,6 +17,7 @@ public class Main implements GameEventListener{
 		game.addGameEventListener(this);
 		
 		Scanner sc = new Scanner(System.in);
+		System.out.print("Enter a FEN String (leave empty for deafult board");
 		while (true) {
 			if (isGameOver == "WW") {
 				System.out.print("White Won");
@@ -56,7 +57,7 @@ public class Main implements GameEventListener{
 	@Override
 	public String onPromotion() {
 		Scanner askForPromoScanner = new Scanner(System.in);
-		System.out.println("Promote to: ");
+		System.out.print("Promote to: ");
 		String result = askForPromoScanner.nextLine();
 		askForPromoScanner.close();
 		return result;
