@@ -84,8 +84,8 @@ public abstract class Piece {
 			return " ";
 		}
 		if (isWhite) {
-			return pieceChar.toLowerCase();
+			return pieceChar.toUpperCase();
 		}
-		return pieceChar.toUpperCase();
+		return pieceChar.toLowerCase();
 	}
 }

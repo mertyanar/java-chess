@@ -7,9 +7,9 @@ import edu.beykent.chessproject.game.pieces.*;
 
 //TODO: Implement Castling is road in threat
 //TODO: Write the rest of documentation Too bored to do that rn
-//TODO: Implement Checkmate
 //TODO: Clean the code
 //TODO: Change the boolean functions to return Move counterparts
+//TODO: FIX EN PASSANT AND DELETE JUST MOVED
 /***********************************************************************************************************************
 *
 *	GAME CLASS DOCUMENTATION
@@ -17,7 +17,7 @@ import edu.beykent.chessproject.game.pieces.*;
 *		Arguments for public functions uses (UCI) Universal Chess Interface notation
 *  to represent a move (d2d4)
 *		And uses (FEN) Forsyth-Edwards Notation style piece naming to represent pieces
-*  (P for Black pawn and p for White pawn)
+*  (p for Black pawn and P for White pawn)
 *  
 *  
 *  Event Handling:
@@ -44,7 +44,9 @@ import edu.beykent.chessproject.game.pieces.*;
 *   public void setBlacksTurn(boolean isWhitesTurn) // sets is it black's turn
 *  
 *  -Functions for game control
-*   public void createDefaultBoard() // Resets the game. Gets called automatically when class is initialized
+*   //IMPORTANT: Register Images first then create a board
+*   public void createDefaultBoard() // Creates an empty board
+*   public void createBoardFromFen(String fen) //Creates a board using FEN String
 *   public void setPiece(String input) //Input syntax for set piece is FEN+POSITION for example: setPiece(Pd2)
 *	public String getPiece(String input) //Returns piece in FEN syntax for example: P
 *	public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
@@ -52,6 +54,7 @@ import edu.beykent.chessproject.game.pieces.*;
 *	public void isMoveValid(String input) //Checks if the move is valid uses UCI syntax for example isMoveValid(d2d4)
 *	public boolean isWhiteInCheck()
 *	public boolean isBlackInCheck()
+	public Boolean hasLegalMoves(Boolean isWhite)
 *
 *  -Functions for UI settings (No piece has image to represent and path for their images must be declared using these functions)
 *   public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
@@ -102,10 +105,12 @@ public class Game {
 	int blackKingRow;
 	int blackKingColumn;
 	
+	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	
 	public Game() {
 		gameEventListeners = new ArrayList<GameEventListener>();
 		onGameStartEvent();
-		createDefaultBoard();
+		createEmptyBoard();
 	}
 
 	public String positionToUCI(int row, int column) {
@@ -290,33 +295,159 @@ public class Game {
 		return isPieceUnderAttack(false, blackKingRow, blackKingColumn);
 	}
 	
-	public void createDefaultBoard() {
-        isWhitesTurn = true;
-        this.board = new Piece[8][8];
+	public void createEmptyBoard(){
+        board = new Piece[8][8];
+		
+		whiteKingRow = 0;
+		whiteKingColumn = 0;
+		blackKingRow = 0;
+		blackKingColumn = 0;
+	}
+	
+	public void createBoardFromFen(String fen) {
+		if (fen == null || fen.isBlank()) {
+			return;
+		}
+		
+		String[] parts = fen.trim().split("\\s+");
+		if (parts.length < 2) {
+			return;
+		}
 
-        whiteKingRow = 7;
-        whiteKingColumn = 4;
-        blackKingRow = 0;
-        blackKingColumn = 4;
-
-        String[] startingLayout = {
-            "rnbqkbnr",
-            "pppppppp",
-            "........",
-            "........",
-            "........",
-            "........",
-            "PPPPPPPP",
-            "RNBQKBNR"
-        };
-
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                setPiece(startingLayout[row].charAt(col), row, col);
-            }
+        board = new Piece[8][8];
+        String ranks[] = parts[0].split("/");
+        if (ranks.length != 8) {
+        	return;
         }
+        
+        for (int row = 0; row < 8; row++) {
+        	int col = 0;
+        	for (int i = 0; i < ranks[row].length(); i++) {
+        		char c = ranks[row].charAt(i);
+        		if (Character.isDigit(c)) {
+        			col += Character.getNumericValue(c);
+        		}
+        		else {
+        			setPiece(c, row, col);
+        			
+        			if (c == 'K') {
+        				whiteKingRow = row;
+        				whiteKingColumn = col;
+        			}
+        			else if (c == 'k'){
+            			blackKingRow = row;
+            			blackKingColumn = col;
+        			}
+        			col++;
+        		}
+        	}
+        }
+        
+        isWhitesTurn = (parts[1].equalsIgnoreCase("w"));
+		
+        if (parts.length > 2) {
+        	applyCastlingRights(parts[2]);
+        }
+        
+        if (parts.length > 3 && !parts[3].equals("-")) {
+        	applyEnPassant(parts[3]);
+        }
+        
+        evaluateGameState();
+    }
+	
+	void applyCastlingRights(String castlingRights) {
+		if(!castlingRights.contains("K") && board[7][7] instanceof Rook) {
+			board[7][7].moved();
+		}
+		if(!castlingRights.contains("Q") && board[7][0] instanceof Rook) {
+			board[7][0].moved();
+		}
+		if(!castlingRights.contains("k") && board[0][7] instanceof Rook) {
+			board[0][7].moved();
+		}
+		if(!castlingRights.contains("q") && board[0][0] instanceof Rook) {
+			board[0][0].moved();
+		}
+	}
+	
+	void applyEnPassant(String enPassant) {
+		int col = enPassant.charAt(0) - 'a';
+		int targetRow = 8 - (enPassant.charAt(1) - '0');
+		int pawnRow;
+		
+		if (targetRow == 5) {
+			pawnRow = 4;
+		}
+		else {
+			pawnRow = 3;
+		}
+		
+		if(board[pawnRow][col] instanceof Pawn) {
+			board[pawnRow][col].moved();
+		}
+	}
+	
+	public void createDefaultBoard() {
+        createBoardFromFen(defaultGameBoardFen);
     }
 
+	public Boolean hasLegalMoves(Boolean isWhite) {
+		for (int fromRow = 0; fromRow < 8; fromRow++) {
+            for (int fromCol = 0; fromCol < 8; fromCol++) {
+            	Piece piece = board[fromRow][fromCol];
+            	
+            	if (piece == null || piece.getIsWhite() != isWhite) {
+            		continue;
+            	}
+            	
+            	for (int toRow = 0; toRow < 8; toRow++) {
+                    for (int toCol = 0; toCol < 8; toCol++) { 
+                    	if(isSimulatedMoveValid(fromRow,fromCol,toRow,toCol)) {
+                    		return true;
+                    	}
+                    }
+            	} 
+            }
+		}
+		return false;
+	}
+	
+	void evaluateGameState() {
+		Boolean isInCheck;
+		Boolean canMove;
+		if (isWhitesTurn) {
+			isInCheck = isWhiteInCheck();
+		}
+		else {
+			isInCheck = isBlackInCheck();
+		}
+		canMove = hasLegalMoves(isWhitesTurn);
+		if (isInCheck) {
+			if(!canMove) {
+				if(isWhitesTurn) {
+					// Whites Turn White can't move and is under check
+					onGameOverEvent("WW");
+				}
+				else {
+					// Blacks Turn Black can't move and is under check
+					onGameOverEvent("BB");
+				}
+			}else {
+				if(isWhitesTurn) {
+					onUnderCheckEvent("W");
+				}
+				else {
+					onUnderCheckEvent("B");
+				}
+			}
+		}
+		else {
+				if(!canMove) {
+					onGameOverEvent("D");
+				}
+		}
+	}
 	
 	void setPiece(char FENchar, int row, int column) {
 		switch(FENchar) {
@@ -567,7 +698,7 @@ public class Game {
 			break;
 		case Move.MoveType.Promotion:
 			promatedTo = onPromotionEvent().toLowerCase();
-			if (promatedTo == "") {
+			if (promatedTo.isBlank()) {
 				setPiece(new Queen(move.isWhite),move.toRow,move.toColumn);
 			}
 			else {
@@ -589,6 +720,7 @@ public class Game {
 		
 		onPieceMovedEvent(positionToUCI(move.fromRow,move.fromColumn),positionToUCI(move.toRow,move.toColumn),promatedTo);
 		isWhitesTurn = !isWhitesTurn;
+		evaluateGameState();
 	}
 
 	boolean isPieceUnderAttack(boolean isWhite, int row, int column) {
@@ -613,7 +745,7 @@ public class Game {
 		String promoteToPiece = "";
 		for (GameEventListener eventListener: gameEventListeners) {
 			String input = eventListener.onPromotion();
-			if(input == "") {
+			if(input.isBlank()) {
 				continue;
 			}
 			promoteToPiece = input;

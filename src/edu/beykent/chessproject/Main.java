@@ -6,6 +6,7 @@ import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.Game.GameEventListener;
 
 public class Main implements GameEventListener{
+	String isGameOver;
 	//This is for debug reasons change later
 	public static void main(String[] args) {
 		new Main();
@@ -17,6 +18,18 @@ public class Main implements GameEventListener{
 		
 		Scanner sc = new Scanner(System.in);
 		while (true) {
+			if (isGameOver == "WW") {
+				System.out.print("White Won");
+				break;
+			}
+			else if (isGameOver == "BW") {
+				System.out.print("Black Won");
+				break;
+			}
+			else if (isGameOver == "D") {
+				System.out.print("Draw");
+				break;
+			}
 			game.printBoard();
 			System.out.print("Select Piece: ");
 			String from = sc.nextLine();
@@ -25,6 +38,7 @@ public class Main implements GameEventListener{
 			String to = sc.nextLine();
 			game.playMove(from+to);
 		}
+		sc.close();
 	}
 
 	@Override
@@ -41,8 +55,11 @@ public class Main implements GameEventListener{
 
 	@Override
 	public String onPromotion() {
-		// TODO Auto-generated method stub
-		return "Q";
+		Scanner askForPromoScanner = new Scanner(System.in);
+		System.out.println("Promote to: ");
+		String result = askForPromoScanner.nextLine();
+		askForPromoScanner.close();
+		return result;
 	}
 
 	@Override
