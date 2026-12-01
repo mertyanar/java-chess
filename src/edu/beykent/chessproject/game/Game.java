@@ -51,7 +51,7 @@ import edu.beykent.chessproject.game.pieces.*;
 *	public String getPiece(String input) //Returns piece in FEN syntax for example: P
 *	public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
 *	public void playMove(String input) //Plays the move uses UCI syntax for example playMove(d2d4)
-*	public void isMoveValid(String input) //Checks if the move is valid uses UCI syntax for example isMoveValid(d2d4)
+*	public boolean isMoveValid(String input) //Checks if the move is valid uses UCI syntax for example isMoveValid(d2d4)
 *	public boolean isWhiteInCheck()
 *	public boolean isBlackInCheck()
 	public Boolean hasLegalMoves(Boolean isWhite)
@@ -109,7 +109,6 @@ public class Game {
 	
 	public Game() {
 		gameEventListeners = new ArrayList<GameEventListener>();
-		onGameStartEvent();
 		createEmptyBoard();
 	}
 
@@ -121,7 +120,9 @@ public class Game {
 	}
 	
 	public void addGameEventListener(GameEventListener listener) {
-		gameEventListeners.add(listener);
+		if (!gameEventListeners.contains(listener)) {
+			gameEventListeners.add(listener);
+		}
 	}
 	
 	public Image getWhitePawnSprite() {
@@ -278,13 +279,13 @@ public class Game {
 		playMove(inputFromRow, inputFromColumn, inputToRow, inputToColumn);
 	}
 	
-	public void isMoveValid(String input) {
+	public boolean isMoveValid(String input) {
 		input = input.replace(" ","");
 		int inputFromColumn = (int)(input.charAt(0)) - (int)'a';
 		int inputFromRow = 8 - ((int)(input.charAt(1)) - (int)'0');
 		int inputToColumn = (int)(input.charAt(2)) - (int)'a';
 		int inputToRow = 8 - ((int)(input.charAt(3)) - (int)'0');
-		isMoveValid(inputFromRow, inputFromColumn, inputToRow, inputToColumn);
+		return isMoveValid(inputFromRow, inputFromColumn, inputToRow, inputToColumn);
 	}
 	
 	public boolean isWhiteInCheck() {
@@ -354,6 +355,7 @@ public class Game {
         }
         
         evaluateGameState();
+		onGameStartEvent();
     }
 	
 	void applyCastlingRights(String castlingRights) {
@@ -427,11 +429,11 @@ public class Game {
 			if(!canMove) {
 				if(isWhitesTurn) {
 					// Whites Turn White can't move and is under check
-					onGameOverEvent("WW");
+					onGameOverEvent("BW");
 				}
 				else {
 					// Blacks Turn Black can't move and is under check
-					onGameOverEvent("BB");
+					onGameOverEvent("WW");
 				}
 			}else {
 				if(isWhitesTurn) {
@@ -524,49 +526,7 @@ public class Game {
 	}
 	
 	boolean isSimulatedMoveValid(int fromRow, int fromColumn, int toRow, int toColumn) {
-		if (fromRow == toRow && fromColumn == toColumn) {
-			return false;
-		}
-		
-		Piece pieceSelected = board[fromRow][fromColumn];
-		Piece pieceCaptured = board[toRow][toColumn];
-		
-		if (pieceSelected == null) {
-			return false;
-		}
-		
-		Move simulatingMove = pieceSelected.isMoveValid(board,fromRow,fromColumn,toRow,toColumn);
-		if (simulatingMove != null) {
-			board[toRow][toColumn] = board[fromRow][fromColumn];
-			board[fromRow][fromColumn] = null;
-			
-			int simWhiteKingRow = whiteKingRow;
-			int simWhiteKingColumn = whiteKingColumn;
-			int simBlackKingRow = blackKingRow;
-			int simBlackKingColumn = blackKingColumn;
-			
-			
-			if (fromRow == whiteKingRow && fromColumn == whiteKingColumn) {
-				simWhiteKingRow = toRow;
-				simWhiteKingColumn = toColumn;
-			}else if (fromRow == blackKingRow && fromColumn == blackKingColumn) {
-				simBlackKingRow = toRow;
-				simBlackKingColumn = toColumn;
-			}
-			
-			boolean isKingInCheck;
-			if (pieceSelected.getIsWhite()) {
-				isKingInCheck = isPieceUnderAttack(true,simWhiteKingRow,simWhiteKingColumn);
-			} else {
-				isKingInCheck = isPieceUnderAttack(false,simBlackKingRow,simBlackKingColumn);
-			}
-			
-			board[fromRow][fromColumn] = pieceSelected;
-			board[toRow][toColumn] = pieceCaptured;
-			
-			return !isKingInCheck;
-		}
-		return false;
+		return (getSimulatedValidMove(fromRow,fromColumn,toRow,toColumn) != null);
 	}
 
 	Move getSimulatedValidMove(int fromRow, int fromColumn, int toRow, int toColumn) {
@@ -582,8 +542,30 @@ public class Game {
 		}
 		
 		Move playedMove = pieceSelected.isMoveValid(board,fromRow,fromColumn,toRow,toColumn);
-		
 		if (playedMove != null) {
+			if (playedMove.moveType == Move.MoveType.KingSideCastling) {
+				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn())) {
+					return null;
+				}
+				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn() + 1)) {
+					return null;
+				}
+				else if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn() + 2)) {
+					return null;
+				}
+			}
+			else if (playedMove.moveType == Move.MoveType.QueenSideCastling) {
+				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn())) {
+					return null;
+				}
+				if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn() - 1)) {
+					return null;
+				}
+				else if (isPieceUnderAttack(playedMove.getIsWhite(),playedMove.getFromRow(),playedMove.getFromColumn() - 2)) {
+					return null;
+				}
+			}
+			
 			board[toRow][toColumn] = board[fromRow][fromColumn];
 			board[fromRow][fromColumn] = null;
 			
@@ -591,7 +573,6 @@ public class Game {
 			int simWhiteKingColumn = whiteKingColumn;
 			int simBlackKingRow = blackKingRow;
 			int simBlackKingColumn = blackKingColumn;
-			
 			
 			if (fromRow == whiteKingRow && fromColumn == whiteKingColumn) {
 				simWhiteKingRow = toRow;
