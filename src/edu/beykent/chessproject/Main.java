@@ -17,7 +17,13 @@ public class Main implements GameEventListener{
 		game.addGameEventListener(this);
 		
 		Scanner sc = new Scanner(System.in);
-		System.out.print("Enter a FEN String (leave empty for deafult board");
+		System.out.print("Enter a FEN String (leave empty for deafult board): ");
+		String fen = sc.nextLine();
+		if (fen.isBlank()) {
+			game.createDefaultBoard();
+		} else {
+			game.createBoardFromFen(fen);
+		}
 		while (true) {
 			if (isGameOver == "WW") {
 				System.out.print("White Won");
