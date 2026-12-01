@@ -33,7 +33,7 @@ public class Pawn extends Piece {
 				if (board[toRow][toColumn] != null || board[toRow + 1][toColumn] != null) {
 					return null;
 				}
-				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
+				return new Move(Move.MoveType.DoublePawn,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 			
 			//White Pawn Takes Normal
@@ -47,8 +47,7 @@ public class Pawn extends Piece {
 			
 			//White Pawn Takes enPassant
 			if(fromRow == 3 && fromRow - toRow == 1 && Math.abs(toColumn - fromColumn) == 1 && board[toRow][toColumn] == null &&
-					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite
-					&& board[fromRow][toColumn].justMoved) {
+					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite) {
 				return new Move(Move.MoveType.EnPassant,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 			
@@ -71,7 +70,7 @@ public class Pawn extends Piece {
 				if (board[toRow][toColumn] != null || board[toRow - 1][toColumn] != null) {
 					return null;
 				}
-				return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
+				return new Move(Move.MoveType.DoublePawn,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 				
 			//Black Pawn Takes Normal
@@ -85,8 +84,7 @@ public class Pawn extends Piece {
 			
 			//Black Pawn Takes enPassant 
 			if(fromRow == 4 && fromRow - toRow == -1 && Math.abs(toColumn - fromColumn) == 1 && board[toRow][toColumn] == null &&
-					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite &&
-					board[fromRow][toColumn].justMoved) {
+					board[fromRow][toColumn] instanceof Pawn && board[fromRow][toColumn].isWhite != isWhite) {
 				return new Move(Move.MoveType.EnPassant,fromRow,fromColumn,toRow,toColumn,isWhite);
 			}
 		}

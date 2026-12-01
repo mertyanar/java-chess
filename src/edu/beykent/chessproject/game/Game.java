@@ -5,7 +5,6 @@ import java.util.ArrayList;
 
 import edu.beykent.chessproject.game.pieces.*;
 
-//TODO: Implement Castling is road in threat
 //TODO: Write the rest of documentation Too bored to do that rn
 //TODO: Clean the code
 //TODO: Change the boolean functions to return Move counterparts
@@ -106,6 +105,8 @@ public class Game {
 	int blackKingColumn;
 	
 	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	
+	Move lastMove;
 	
 	public Game() {
 		gameEventListeners = new ArrayList<GameEventListener>();
@@ -316,6 +317,7 @@ public class Game {
 		}
 
         board = new Piece[8][8];
+        lastMove = null;
         String ranks[] = parts[0].split("/");
         if (ranks.length != 8) {
         	return;
@@ -376,18 +378,22 @@ public class Game {
 	void applyEnPassant(String enPassant) {
 		int col = enPassant.charAt(0) - 'a';
 		int targetRow = 8 - (enPassant.charAt(1) - '0');
-		int pawnRow;
+		Boolean isWhite = false;
+		int fromRow = 0;
+		int toRow = 0;
 		
 		if (targetRow == 5) {
-			pawnRow = 4;
+			isWhite = true;
+			fromRow = 6;
+			toRow = 4;
 		}
 		else {
-			pawnRow = 3;
+			isWhite = false;
+			fromRow = 1;
+			toRow = 3;
 		}
 		
-		if(board[pawnRow][col] instanceof Pawn) {
-			board[pawnRow][col].moved();
-		}
+		lastMove = new Move(Move.MoveType.DoublePawn, fromRow, col, toRow, col, isWhite);
 	}
 	
 	public void createDefaultBoard() {
@@ -536,6 +542,7 @@ public class Game {
 		
 		Piece pieceSelected = board[fromRow][fromColumn];
 		Piece pieceCaptured = board[toRow][toColumn];
+		Piece enPassantCaptured = null;
 		
 		if (pieceSelected == null) {
 			return null;
@@ -565,6 +572,16 @@ public class Game {
 					return null;
 				}
 			}
+			else if (playedMove.moveType == Move.MoveType.EnPassant) {
+				if (lastMove == null) {
+					return null;
+				}
+				if (playedMove.getFromRow() != lastMove.getToRow() || playedMove.getToColumn() != lastMove.getToColumn() || lastMove.moveType != Move.MoveType.DoublePawn){
+					return null;
+				}
+				enPassantCaptured = board[fromRow][toColumn];
+				board[fromRow][toColumn] = null;
+			}
 			
 			board[toRow][toColumn] = board[fromRow][fromColumn];
 			board[fromRow][fromColumn] = null;
@@ -591,6 +608,9 @@ public class Game {
 			
 			board[fromRow][fromColumn] = pieceSelected;
 			board[toRow][toColumn] = pieceCaptured;
+			if (enPassantCaptured != null) {
+				board[fromRow][toColumn] = enPassantCaptured;
+			}
 			
 			if (!isKingInCheck) {
 				return playedMove;
@@ -642,16 +662,13 @@ public class Game {
 		if (board[move.toRow][move.toColumn] != null) {
 			onPieceTakenEvent(positionToUCI(move.toRow,move.toColumn));
 		}
+		if (move.getMoveType() == move.moveType.EnPassant) {
+			onPieceTakenEvent(positionToUCI(move.fromRow,move.toColumn));
+		}
 		board[move.toRow][move.toColumn] = board[move.fromRow][move.fromColumn];
 		board[move.fromRow][move.fromColumn] = null;
 			
-		for (Piece[] row: board){
-			for (Piece i: row) {
-				if (i != null) {
-					i.anotherPieceMoved();
-				}
-			}
-		}
+		lastMove = move;
 			
 		board[move.toRow][move.toColumn].moved();
 		if (move.fromRow == whiteKingRow && move.fromColumn == whiteKingColumn) {
@@ -662,7 +679,7 @@ public class Game {
 			blackKingColumn = move.toColumn;
 		}
 		
-		String promatedTo = "";
+		String promatedTo = "q";
 		
 		switch(move.moveType) {
 		case Move.MoveType.Normal:

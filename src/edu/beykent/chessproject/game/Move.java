@@ -2,7 +2,7 @@ package edu.beykent.chessproject.game;
 
 public class Move {
 	public enum MoveType{
-		Normal,EnPassant,KingSideCastling,QueenSideCastling,Promotion
+		Normal,DoublePawn,EnPassant,KingSideCastling,QueenSideCastling,Promotion
 	}
 
 	MoveType moveType;

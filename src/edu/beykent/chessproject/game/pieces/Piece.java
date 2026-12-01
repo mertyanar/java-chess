@@ -9,7 +9,6 @@ public abstract class Piece {
 	Image pieceIcon;
 	boolean isWhite;
 	boolean hasMoved;
-	boolean justMoved;
 	
 	public abstract Move isMoveValid(Piece[][] board, int fromRow, int fromColumn, int toRow, int toColumn);
 	
@@ -33,12 +32,7 @@ public abstract class Piece {
 	}
 	
 	public void moved() {
-		justMoved = true;
 		hasMoved = true;
-	}
-	
-	public void anotherPieceMoved() {
-		justMoved = false;
 	}
 	
 	public Piece(boolean isWhite, String pieceChar) {
