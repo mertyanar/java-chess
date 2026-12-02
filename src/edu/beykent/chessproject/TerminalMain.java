@@ -24,7 +24,7 @@ public class TerminalMain implements GameEventListener{
 			game.createBoardFromFen(fen);
 		}
 		while (true) {
-			System.out.println("Game History: " + game.getMoveHistoryAsUci());
+			System.out.println("Game History: " + game.getMoveHistoryAsPgi());
 			game.printBoard();
 			if (isGameOver == "WW") {
 				System.out.print("White Won");

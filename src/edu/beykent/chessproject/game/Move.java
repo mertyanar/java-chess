@@ -1,5 +1,6 @@
 package edu.beykent.chessproject.game;
 
+import edu.beykent.chessproject.game.pieces.Pawn;
 import edu.beykent.chessproject.game.pieces.Piece;
 
 public class Move {
@@ -15,11 +16,21 @@ public class Move {
 	private int toColumn;
 	private boolean isWhite;
 	private Piece pieceTaken;
+	// These will be set by game
+	private boolean isMoveCheck;
+	private boolean isMoveMate;
+	private String conflictName;
+	private String promotion;
 
 	public Move(Piece[][] board, MoveType moveType, int fromRow, int fromColumn, int toRow, int toColumn) {
+		Piece pieceTaken;
 		Piece pieceMoved = board[fromRow][fromColumn];
 		boolean isWhite = pieceMoved.getIsWhite();
-		Piece pieceTaken = board[toRow][toColumn];
+		if (moveType == MoveType.EnPassant) {
+			pieceTaken = board[fromRow][toColumn];
+		}else {
+			pieceTaken = board[toRow][toColumn];
+		}
 		this(pieceMoved,moveType,fromRow,fromColumn,toRow,toColumn,isWhite,pieceTaken);
 	}
 	
@@ -32,6 +43,8 @@ public class Move {
 		setToColumn(toColumn);
 		setIsWhite(isWhite);
 		setPieceTaken(pieceTaken);
+		promotion = "";
+		conflictName = "";
 	}
 	
 	public Move(MoveType moveType, int fromRow, int fromColumn, int toRow, int toColumn, boolean isWhite) {
@@ -119,17 +132,94 @@ public class Move {
 		return uciRep;
 	}
 	
-	/*public String getMoveAsPgn() {
+	public String getMoveAsPgn() {
 		String pgnRep = "";
+		
+		if (this.moveType == Move.MoveType.KingSideCastling) {
+			pgnRep = "O-O";
+			if (this.isMoveMate) {
+				pgnRep += "#";
+				return pgnRep;
+			}
+			if(this.isMoveCheck) {
+				pgnRep += "+";
+				return pgnRep;
+			}
+			return pgnRep;
+		}
+		else if (this.moveType == Move.MoveType.QueenSideCastling) {
+			pgnRep = "O-O-O";
+			if (this.isMoveMate) {
+				pgnRep += "#";
+				return pgnRep;
+			}
+			if(this.isMoveCheck) {
+				pgnRep += "+";
+				return pgnRep;
+			}
+			return pgnRep;
+		}
+		
 		String charRep = this.getPieceMoved().getPieceChar().toUpperCase();
 		if (charRep.isBlank() || !charRep.equals("P")) {
 			pgnRep += charRep;
 		}
+		if (!this.getConflictName().isBlank()) {
+			if (!this.getPieceMoved().getPieceChar().equalsIgnoreCase("K") && !this.getPieceMoved().getPieceChar().equalsIgnoreCase("P")) {
+				pgnRep += this.getConflictName();
+			}
+		}
 		if (this.getPieceTaken() != null) {
+			if (this.getPieceMoved() instanceof Pawn) {
+				pgnRep += ((Pawn) (this.getPieceMoved())).getStartingColumn();
+			}
 			pgnRep += "x";
 		}
 		pgnRep += ((char)((int)'a' + toColumn));
 		pgnRep += (8 - toRow);
+		if (!this.getPromotion().isBlank()) {
+			pgnRep += "=" + this.getPromotion();
+		}
+		if (this.isMoveMate) {
+			pgnRep += "#";
+			return pgnRep;
+		}
+		if(this.isMoveCheck) {
+			pgnRep += "+";
+			return pgnRep;
+		}
 		return pgnRep;
-	}*/
+	}
+
+	public boolean isMoveCheck() {
+		return isMoveCheck;
+	}
+
+	public void setMoveCheck(boolean isMoveCheck) {
+		this.isMoveCheck = isMoveCheck;
+	}
+
+	public boolean isMoveMate() {
+		return isMoveMate;
+	}
+
+	public void setMoveMate(boolean isMoveMate) {
+		this.isMoveMate = isMoveMate;
+	}
+
+	public String getConflictName() {
+		return conflictName;
+	}
+
+	public void setConflictName(String conflictName) {
+		this.conflictName = conflictName;
+	}
+
+	public String getPromotion() {
+		return promotion;
+	}
+
+	public void setPromotion(String promotion) {
+		this.promotion = promotion;
+	}
 }

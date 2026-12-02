@@ -246,9 +246,8 @@ public class Game {
 		return moveHistoryString;
 	}
 	
-	/* TODO: Check if I gotta implement this
-	 * Implementing starting square requires too much changes on core code... Maybe later
-	 * public String getMoveHistoryAsPgi() {
+	// TODO: Fix pgi
+	public String getMoveHistoryAsPgi() {
 		String moveHistoryString = "";
 		int turnNum = 0;
 		for (Move i: moveHistory) {
@@ -263,7 +262,7 @@ public class Game {
 			moveHistoryString += i.getMoveAsPgn() + " ";
 		}
 		return moveHistoryString;
-	}*/
+	}
 	
 	public void undoMove() {
 		if (moveHistory == null || moveHistory.isEmpty()) {
@@ -275,7 +274,7 @@ public class Game {
 		}
 		redoHistory.add(lastMove);
 		setPiece(lastMove.getPieceMoved(),lastMove.getFromRow(),lastMove.getFromColumn());
-		setPiece(lastMove.getPieceTaken(),lastMove.getToRow(),lastMove.getToRow());
+		setPiece(lastMove.getPieceTaken(),lastMove.getToRow(),lastMove.getToColumn());
 		moveHistory.removeLast();
 	}
 	
@@ -286,7 +285,7 @@ public class Game {
 		Move redoMove = redoHistory.getLast();
 		moveHistory.add(redoMove);
 		setPiece(redoMove.getPieceMoved(),redoMove.getFromRow(),redoMove.getFromColumn());
-		setPiece(redoMove.getPieceTaken(),redoMove.getToRow(),redoMove.getToRow());
+		setPiece(redoMove.getPieceTaken(),redoMove.getToRow(),redoMove.getToColumn());
 		redoHistory.removeLast();
 	}
 	
@@ -475,7 +474,8 @@ public class Game {
 		return false;
 	}
 	
-	void evaluateGameState() {
+	String evaluateGameState() {
+		String gameState = "";
 		Boolean isInCheck;
 		Boolean canMove;
 		if (isWhitesTurn) {
@@ -489,11 +489,11 @@ public class Game {
 			if(!canMove) {
 				if(isWhitesTurn) {
 					// Whites Turn White can't move and is under check
-					onGameOverEvent("BW");
+					gameState = "BW";
 				}
 				else {
 					// Blacks Turn Black can't move and is under check
-					onGameOverEvent("WW");
+					gameState = "WW";
 				}
 			}else {
 				if(isWhitesTurn) {
@@ -506,9 +506,14 @@ public class Game {
 		}
 		else {
 				if(!canMove) {
-					onGameOverEvent("D");
+					gameState = "D";
 				}
 		}
+		
+		if (!gameState.isBlank()) {
+			onGameOverEvent(gameState);
+		}
+		return gameState;
 	}
 	
 	void deletePiece(int row, int column) {
@@ -516,12 +521,13 @@ public class Game {
 	}
 	
 	void setPiece(char FENchar, int row, int column) {
+		char columnChar = ((char)((int)'a' + column));
 		switch(FENchar) {
 		case 'P':
-			board[row][column] = new Pawn(true);
+			board[row][column] = new Pawn(true,columnChar);
 			break;
 		case 'p':
-			board[row][column] = new Pawn(false);
+			board[row][column] = new Pawn(false,columnChar);
 			break;
 		case 'B':
 			board[row][column] = new Bishop(true);
@@ -713,6 +719,55 @@ public class Game {
 		return isSimulatedMoveValid(fromRow,fromColumn,toRow,toColumn);
 	}
 	
+	String solveConflict(int fromRow, int fromColumn, int toRow, int toColumn, boolean isWhite, String charRep) {
+		String conflictName = "";
+		Piece mainPiece = getPiece(fromRow,fromColumn); 
+		boolean conflictFound = false;
+		boolean foundSameColumn = false;
+		boolean foundSameRow = false;
+		for (int r = 0; r < 8; r ++) {
+			for (int c = 0; c < 8; c++) {
+				Piece scannedPiece = getPiece(r,c);
+				if (scannedPiece == null || scannedPiece == mainPiece) {
+					continue;
+				}
+				if (scannedPiece.getIsWhite() != isWhite || !scannedPiece.getPieceChar().equalsIgnoreCase(charRep)) {
+					continue;
+				}
+				if (!isMoveValid(r,c,toRow,toColumn)) {
+					continue;
+				}
+				conflictFound = true;
+				if (c == fromColumn) {
+					foundSameColumn = true;
+				}
+				if (r == fromRow) {
+					foundSameRow = true;
+				}
+			}
+		}
+		
+		if (!conflictFound) {
+			return "";
+		}
+		
+		char columnChar = ((char)((int)'a' + fromColumn));
+		int rowInt = (8 - fromRow);
+		
+		if (!foundSameColumn) {
+			conflictName += columnChar;
+			return conflictName;
+		}
+		
+		if (!foundSameRow) {
+			conflictName += rowInt;
+			return conflictName;
+		}
+		
+		conflictName = columnChar + "" + rowInt;
+		return conflictName;
+	}
+	
 	void playMove(int fromRow, int fromColumn, int toRow, int toColumn) {
 		Move move = getMove(fromRow,fromColumn,toRow,toColumn);
 		if (move == null) {
@@ -732,6 +787,9 @@ public class Game {
 			onPieceTakenEvent(positionToUCI(move.getFromRow(),move.getToColumn()));
 		}
 		
+		String solveConflict = solveConflict(move.getFromRow(),move.getFromColumn(),move.getToRow(),move.getToColumn(),move.getIsWhite(),move.getPieceMoved().getPieceChar());
+		move.setConflictName(solveConflict);
+		
 		Piece pieceToMove = getPiece(move.getFromRow(),move.getFromColumn());
 		setPiece(pieceToMove,move.getToRow(),move.getToColumn());
 		deletePiece(move.getFromRow(),move.getFromColumn());
@@ -747,7 +805,7 @@ public class Game {
 			blackKingColumn = move.getToColumn();
 		}
 		
-		String promatedTo = "q";
+		String promatedTo = "";
 		
 		switch(move.getMoveType()) {
 		case Move.MoveType.Normal:
@@ -770,6 +828,7 @@ public class Game {
 			promatedTo = onPromotionEvent().toLowerCase();
 			if (promatedTo.isBlank()) {
 				setPiece(new Queen(move.getIsWhite()),move.getToRow(),move.getToColumn());
+				move.setPromotion("Q");
 			}
 			else {
 				if(move.getIsWhite()) {
@@ -778,6 +837,7 @@ public class Game {
 				else {
 					setPiece(promatedTo.charAt(0),move.getToRow(),move.getToColumn());
 				}
+				move.setPromotion(promatedTo.toUpperCase());
 			}
 			break;
 		case Move.MoveType.EnPassant:
@@ -790,7 +850,19 @@ public class Game {
 		
 		onPieceMovedEvent(positionToUCI(move.getFromRow(),move.getFromColumn()),positionToUCI(move.getToRow(),move.getToColumn()),promatedTo);
 		isWhitesTurn = !isWhitesTurn;
-		evaluateGameState();
+		String gameState = evaluateGameState();
+		
+		
+		if(move.getIsWhite()) {
+			move.setMoveCheck(isBlackInCheck());
+		}
+		else {
+			move.setMoveCheck(isWhiteInCheck());
+		}
+		if (gameState.equals("WW") || gameState.equals("BW")) {
+			move.setMoveMate(true);
+		}
+		
 	}
 
 	boolean isPieceUnderAttack(boolean isWhite, int row, int column) {

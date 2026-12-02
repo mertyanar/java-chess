@@ -4,7 +4,10 @@ import edu.beykent.chessproject.game.Move;
 import edu.beykent.chessproject.game.PieceSprites;
 
 public class Pawn extends Piece {
-	public Pawn(boolean isWhite) {
+	char startingColumn;
+	
+	public Pawn(boolean isWhite,char startingColumn) {
+		this.startingColumn = startingColumn;
 		super(isWhite,"P");
 		if (isWhite) {
 			this.setImage(PieceSprites.getWhitePawnSprite());
@@ -13,6 +16,14 @@ public class Pawn extends Piece {
 		}
 	}
 
+	public char getStartingColumn() {
+		return this.startingColumn;
+	}
+	
+	public void setStartingColumn(char startingColumn) {
+		this.startingColumn = startingColumn;
+	}
+	
 	@Override
 	public Move isMoveValid(Piece[][] board, int fromRow, int fromColumn, int toRow, int toColumn) {
 		if (isWhite) {
