@@ -28,7 +28,7 @@ public class Draw extends JPanel implements Runnable {
 	//Constructor
 	public Draw() {
 		setPreferredSize(new Dimension(width,height));
-		setBackground(Color.lightGray);
+		setBackground(Color.DARK_GRAY);
 		loadDrawings();
 		game.createDefaultBoard();
 	}
@@ -44,20 +44,20 @@ public class Draw extends JPanel implements Runnable {
 	private void loadDrawings() {
 		System.out.print("Loaded");
 		//white pieces
-		game.setWhitePawnSprite(loadImage("/pieces/whitepawn.png"));
-		game.setWhiteRookSprite(loadImage("/pieces/whiterook.png"));
-		game.setWhiteKnightSprite(loadImage("/pieces/whiteknight.png"));
-		game.setWhiteBishopSprite(loadImage("/pieces/whitebishop.png"));
-		game.setWhiteQueenSprite(loadImage("/pieces/whitequeen.png"));
-		game.setWhiteKingSprite(loadImage("/pieces/whiteking.png"));
+		game.setWhitePawnSprite(loadImage("/pieceSprites/whitepawn.png"));
+		game.setWhiteRookSprite(loadImage("/pieceSprites/whiterook.png"));
+		game.setWhiteKnightSprite(loadImage("/pieceSprites/whiteknight.png"));
+		game.setWhiteBishopSprite(loadImage("/pieceSprites/whitebishop.png"));
+		game.setWhiteQueenSprite(loadImage("/pieceSprites/whitequeen.png"));
+		game.setWhiteKingSprite(loadImage("/pieceSprites/whiteking.png"));
 		
 		//black pieces
-		game.setBlackPawnSprite(loadImage("/pieces/blackpawn.png"));
-		game.setBlackRookSprite(loadImage("/pieces/blackrook.png"));
-		game.setBlackKnightSprite(loadImage("/pieces/blackknight.png"));
-		game.setBlackBishopSprite(loadImage("/pieces/blackbishop.png"));
-		game.setBlackQueenSprite(loadImage("/pieces/blackqueen.png"));
-		game.setBlackKingSprite(loadImage("/pieces/blackking.png"));
+		game.setBlackPawnSprite(loadImage("/pieceSprites/blackpawn.png"));
+		game.setBlackRookSprite(loadImage("/pieceSprites/blackrook.png"));
+		game.setBlackKnightSprite(loadImage("/pieceSprites/blackknight.png"));
+		game.setBlackBishopSprite(loadImage("/pieceSprites/blackbishop.png"));
+		game.setBlackQueenSprite(loadImage("/pieceSprites/blackqueen.png"));
+		game.setBlackKingSprite(loadImage("/pieceSprites/blackking.png"));
 		
 		}
 	public void launchgame() {
