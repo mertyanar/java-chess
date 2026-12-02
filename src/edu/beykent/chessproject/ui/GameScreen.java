@@ -2,6 +2,9 @@ package edu.beykent.chessproject.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
 import javax.swing.*;
 
@@ -12,21 +15,47 @@ public class GameScreen extends JPanel {
 	JProgressBar evalBar;
 	
 	public GameScreen(Game game) {
-		this.setLayout(new BorderLayout());
-		
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		rightSideMenu = new JPanel();
 		evalBar = new JProgressBar();
+		
+		this.setLayout(new GridBagLayout());
+		GridBagConstraints c = new GridBagConstraints();
+
+		c.fill = GridBagConstraints.HORIZONTAL;
+		c.gridwidth = 3;
+		c.gridx = 0;
+		c.gridy = 0;
+		this.add(optionsBar,c);
+		
+		c.fill = GridBagConstraints.BOTH;
+		c.gridwidth = 1;
+		c.weightx = 0.02;
+		c.weighty = 1;
+		c.gridx = 0;
+		c.gridy = 1;
+		this.add(evalBar,c);
+		
+		c.fill = GridBagConstraints.BOTH;
+		c.weightx = 0.75;
+		c.gridx = 1;
+		c.gridy = 1;
+		this.add(gameBoard,c);
+		
+		c.fill = GridBagConstraints.BOTH;
+		c.weightx = 0.2;
+		c.gridx = 2;
+		c.gridy = 1;
+		this.add(rightSideMenu,c);
 
 		optionsBar.setBackground(Color.YELLOW);
 		rightSideMenu.setBackground(Color.CYAN);
 		evalBar.setBackground(Color.GREEN);
+		evalBar.setOrientation(SwingConstants.VERTICAL);
 		
-		this.add(evalBar, BorderLayout.EAST);
-		this.add(optionsBar, BorderLayout.NORTH);
-		this.add(gameBoard, BorderLayout.CENTER);
-		this.add(rightSideMenu, BorderLayout.WEST);
-		
+		optionsBar.setLayout(new BoxLayout(optionsBar,BoxLayout.X_AXIS));
+		JButton jb = new JButton("Click meh");
+		optionsBar.add(jb);
 	}
 }
