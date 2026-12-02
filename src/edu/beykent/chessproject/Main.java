@@ -1,89 +1,13 @@
 package edu.beykent.chessproject;
 
-import java.util.Scanner;
+import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.ui.UiMain;
 
-import edu.beykent.chessproject.game.*;
+public class Main {
 
-public class Main implements GameEventListener{
-	String isGameOver;
-	//This is for debug reasons change later
 	public static void main(String[] args) {
-		new Main();
-	}
-	
-	public Main() {
 		Game game = new Game();
-		game.addGameEventListener(this);
-		
-		Scanner sc = new Scanner(System.in);
-		System.out.print("Enter a FEN String (leave empty for deafult board): ");
-		String fen = sc.nextLine();
-		if (fen.isBlank()) {
-			game.createDefaultBoard();
-		} else {
-			game.createBoardFromFen(fen);
-		}
-		while (true) {
-			System.out.println("Game History: " + game.getMoveHistoryAsUci());
-			game.printBoard();
-			if (isGameOver == "WW") {
-				System.out.print("White Won");
-				break;
-			}
-			else if (isGameOver == "BW") {
-				System.out.print("Black Won");
-				break;
-			}
-			else if (isGameOver == "D") {
-				System.out.print("Draw");
-				break;
-			}
-			System.out.print("Select Piece: ");
-			String from = sc.nextLine();
-			game.visualizePieceMovement(from);
-			System.out.print("Play Move: ");
-			String to = sc.nextLine();
-			game.playMove(from+to);
-		}
-		sc.close();
+		UiMain ui = new UiMain(game);
 	}
 
-	@Override
-	public void onPieceTaken(String takenOn) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onGameStart() {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public String onPromotion() {
-		Scanner askForPromoScanner = new Scanner(System.in);
-		System.out.print("Promote to: ");
-		String result = askForPromoScanner.nextLine();
-		askForPromoScanner.close();
-		return result;
-	}
-
-	@Override
-	public void onGameOver(String gameState) {
-		isGameOver = gameState;
-		
-	}
-
-	@Override
-	public void onUnderCheck(String team) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo) {
-		// TODO Auto-generated method stub
-		
-	}
 }

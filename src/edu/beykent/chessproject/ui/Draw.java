@@ -64,12 +64,7 @@ public class Draw extends JPanel implements Runnable {
 		gameThread = new Thread(this);
 		gameThread.start();
 	}
-	String positionToUCI(int row, int column) {
-        String uciRep = "";
-        uciRep += ((char)((int)'a' + column));
-        uciRep += (8 - row);
-        return uciRep;
-    }
+	
 	public void setPieces() {
 		
 	}
@@ -124,7 +119,7 @@ public class Draw extends JPanel implements Runnable {
 		int size = squareSize;
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
-				Image img = game.getPieceImage(positionToUCI(row,col));
+				Image img = game.getPieceImage(game.positionToUCI(row,col));
 				if (img != null) {
 					g2.drawImage(img, boardX + col * size, boardY + row * size, size, size, null);
 				}
