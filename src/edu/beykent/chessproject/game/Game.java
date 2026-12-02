@@ -88,6 +88,7 @@ import edu.beykent.chessproject.game.pieces.*;
 public class Game {
 	ArrayList<GameEventListener> gameEventListeners;
 	ArrayList<Move> moveHistory;
+	ArrayList<Move> redoHistory;
 	Piece[][] board;
 	boolean isWhitesTurn;
 	
@@ -103,6 +104,7 @@ public class Game {
 	
 	public Game() {
 		moveHistory = new ArrayList<Move>();
+		redoHistory = new ArrayList<Move>();
 		gameEventListeners = new ArrayList<GameEventListener>();
 		createEmptyBoard();
 	}
@@ -262,6 +264,31 @@ public class Game {
 		}
 		return moveHistoryString;
 	}*/
+	
+	public void undoMove() {
+		if (moveHistory == null || moveHistory.isEmpty()) {
+			return;
+		}
+		Move lastMove = moveHistory.getLast();
+		if (lastMove == moveHistory.getFirst() && lastMove.getMoveType() == Move.MoveType.EnPassant) {
+			return;
+		}
+		redoHistory.add(lastMove);
+		setPiece(lastMove.getPieceMoved(),lastMove.getFromRow(),lastMove.getFromColumn());
+		setPiece(lastMove.getPieceTaken(),lastMove.getToRow(),lastMove.getToRow());
+		moveHistory.removeLast();
+	}
+	
+	public void redoMove() {
+		if (redoHistory == null || redoHistory.isEmpty()) {
+			return;
+		}
+		Move redoMove = redoHistory.getLast();
+		moveHistory.add(redoMove);
+		setPiece(redoMove.getPieceMoved(),redoMove.getFromRow(),redoMove.getFromColumn());
+		setPiece(redoMove.getPieceTaken(),redoMove.getToRow(),redoMove.getToRow());
+		redoHistory.removeLast();
+	}
 	
 	//For example Pa5
 	public void setPiece(String input) {
