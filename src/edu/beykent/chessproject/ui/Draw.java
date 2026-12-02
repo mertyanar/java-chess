@@ -1,6 +1,7 @@
 package edu.beykent.chessproject.ui;
 
 import java.awt.*;
+import java.awt.event.*;
 
 import java.util.ArrayList;
 import javax.swing.*;	
@@ -25,13 +26,45 @@ public class Draw extends JPanel implements Runnable {
 	public static final int black = 1;
 	int currentColor = white;
 	
+	private int squareSize() {
+	return Math.min(getWidth() / 9, getHeight() / 9);
+	}
+	private int boardX() {
+		return (getWidth() - squareSize() * 8) / 2;
+	}
+	private int boardY() {
+		return (getHeight() - squareSize() * 8) / 2;
+	}
 	//Constructor
 	public Draw() {
 		setPreferredSize(new Dimension(width,height));
 		setBackground(Color.DARK_GRAY);
 		loadDrawings();
 		game.createDefaultBoard();
+		
+		//Mouse Listener to handle click functions
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				int size = squareSize();
+				int x = e.getX() - boardX();
+				int y = e.getY() - boardY();
+				if (x < 0 || y < 0) return;
+
+				int col = x / size;
+				int row = y / size;
+				if (row < 8 && col < 8) {
+					//row column test
+					System.out.println("row " + row + ", col " + col
+						+ " (" + (char) ('a' + col) + (8 - row) + ")");
+				//functions here (connect it to game.java) sob
+					
+				
+				}
+			}
+		});
 	}
+	
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
 		if (url == null) {
