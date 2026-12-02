@@ -11,8 +11,8 @@ import edu.beykent.chessproject.game.*;
 	
 public class Draw extends JPanel implements Runnable {
 	//Settings
-	public static final int width = 1200;
-	public static final int height = 1200;
+	public static final int width = 720;
+	public static final int height = 720;
 	final int FPS = 60;
 	
 	Thread gameThread;
@@ -109,14 +109,24 @@ public class Draw extends JPanel implements Runnable {
 		super.paintComponent(g);
 		
 		Graphics2D g2 = (Graphics2D)g;
-		board.draw(g2);
 		
-		int size = Board.square_size;
+		int screenHeight = getSize().height;
+		int screenWidth = getSize().width;
+		
+		int squareSize = Math.min(screenWidth / 9, screenHeight / 9);
+		int boardSize = squareSize * 8;
+		
+		int boardX = Math.abs(screenWidth - boardSize) / 2;
+		int boardY = Math.abs(screenHeight - boardSize) / 2;
+		
+		board.draw(g2,boardX,boardY,squareSize);
+		
+		int size = squareSize;
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
 				Image img = game.getPieceImage(positionToUCI(row,col));
 				if (img != null) {
-					g2.drawImage(img, col * size, row * size, size, size, null);
+					g2.drawImage(img, boardX + col * size, boardY + row * size, size, size, null);
 				}
 			}
 		}

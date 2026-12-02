@@ -13,7 +13,7 @@ public class Screen {
 		screen.add(draw);
 		screen.pack();
 		
-		screen.setResizable(false);
+		screen.setResizable(true);
 		screen.setVisible(true);
 		screen.setLocationRelativeTo(null);
 		
