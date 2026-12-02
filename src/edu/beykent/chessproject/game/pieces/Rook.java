@@ -34,7 +34,7 @@ public class Rook extends Piece {
 		if(isObstaclesOnTheWay(board,fromRow,fromColumn,toRow,toColumn)) {
 			return null;
 		}
-		return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
+		return new Move(board,Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn);
 	}
 
 }

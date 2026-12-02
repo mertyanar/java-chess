@@ -24,6 +24,7 @@ public class Main implements GameEventListener{
 			game.createBoardFromFen(fen);
 		}
 		while (true) {
+			System.out.println("Game History: " + game.getMoveHistoryAsUci());
 			game.printBoard();
 			if (isGameOver == "WW") {
 				System.out.print("White Won");

@@ -22,11 +22,11 @@ public class Knight extends Piece {
 		}
 		// 2 Vertical 1 Horizontal Horse Movement
 		if(Math.abs(fromRow - toRow) == 2 && Math.abs(fromColumn - toColumn) == 1) {
-			return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
+			return new Move(board,Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn);
 		}
 		// 1 Vertical 2 Horizontal Horse Movement
 		if(Math.abs(fromRow - toRow) == 1 && Math.abs(fromColumn - toColumn) == 2) {
-			return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);
+			return new Move(board,Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn);
 		}
 		return null;
 	}

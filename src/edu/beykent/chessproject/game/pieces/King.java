@@ -24,19 +24,19 @@ public class King extends Piece {
 		
 		// Check for movement in a plus pattern
 		if(Math.abs(toColumn - fromColumn) + Math.abs(toRow - fromRow) == 1) {
-			return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);	
+			return new Move(board,Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn);	
 		}
 
 		// Check for movement in a cross pattern
 		if(Math.abs(toColumn - fromColumn) * Math.abs(toRow - fromRow) == 1) {
-			return new Move(Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn,isWhite);	
+			return new Move(board,Move.MoveType.Normal,fromRow,fromColumn,toRow,toColumn);	
 		}
 		
 		// Check for castling King Side
 		Piece rook = board[toRow][7];
 		if(!hasMoved && toColumn - fromColumn == 2 && toRow == fromRow && rook instanceof Rook && !board[fromRow][7].hasMoved) {
 			if (!isObstaclesOnTheWay(board,fromRow,fromColumn,toRow,7)) {
-				return new Move(Move.MoveType.KingSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
+				return new Move(board,Move.MoveType.KingSideCastling,fromRow,fromColumn,toRow,toColumn);	
 			}
 		}
 		
@@ -44,7 +44,7 @@ public class King extends Piece {
 		rook = board[toRow][0];
 		if(!hasMoved && toColumn - fromColumn == -2 && toRow == fromRow && rook instanceof Rook && !board[fromRow][0].hasMoved) {
 			if (!isObstaclesOnTheWay(board,fromRow,fromColumn,toRow,0)) {
-				return new Move(Move.MoveType.QueenSideCastling,fromRow,fromColumn,toRow,toColumn,isWhite);	
+				return new Move(board,Move.MoveType.QueenSideCastling,fromRow,fromColumn,toRow,toColumn);	
 			}
 		}
 		return null;

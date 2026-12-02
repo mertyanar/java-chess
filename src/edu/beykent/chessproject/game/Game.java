@@ -38,6 +38,9 @@ import edu.beykent.chessproject.game.pieces.*;
 *   public boolean getIsBlacksTurn() //returns is it whites turn
 *   public void setBlacksTurn(boolean isWhitesTurn) // sets is it black's turn
 *  
+*  -Functions for game history
+*   public String getMoveHistoryAsUci()
+*  
 *  -Functions for game control
 *   //IMPORTANT: Register Images first then create a board
 *   public void createDefaultBoard() // Creates an empty board
@@ -84,6 +87,7 @@ import edu.beykent.chessproject.game.pieces.*;
 
 public class Game {
 	ArrayList<GameEventListener> gameEventListeners;
+	ArrayList<Move> moveHistory;
 	Piece[][] board;
 	boolean isWhitesTurn;
 	
@@ -95,9 +99,10 @@ public class Game {
 	
 	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 	
-	Move lastMove;
+	//Move lastMove;
 	
 	public Game() {
+		moveHistory = new ArrayList<Move>();
 		gameEventListeners = new ArrayList<GameEventListener>();
 		createEmptyBoard();
 	}
@@ -228,6 +233,36 @@ public class Game {
 		this.isWhitesTurn = !isBlacksTurn;
 	}
 	
+	public String getMoveHistoryAsUci() {
+		String moveHistoryString = "";
+		for (Move i: moveHistory) {
+			if (i == moveHistory.getFirst() && i.getMoveType() == Move.MoveType.EnPassant) {
+				continue;
+			}
+			moveHistoryString += i + " ";
+		}
+		return moveHistoryString;
+	}
+	
+	/* TODO: Check if I gotta implement this
+	 * Implementing starting square requires too much changes on core code... Maybe later
+	 * public String getMoveHistoryAsPgi() {
+		String moveHistoryString = "";
+		int turnNum = 0;
+		for (Move i: moveHistory) {
+			if (turnNum % 2 == 0) {
+				moveHistoryString += ((turnNum / 2) + 1 ) + ". ";
+			}
+			turnNum++;
+			if (i == moveHistory.getFirst() && i.getMoveType() == Move.MoveType.EnPassant) {
+				turnNum--;
+				continue;
+			}
+			moveHistoryString += i.getMoveAsPgn() + " ";
+		}
+		return moveHistoryString;
+	}*/
+	
 	//For example Pa5
 	public void setPiece(String input) {
 		input = input.replace(" ","");
@@ -306,7 +341,7 @@ public class Game {
 		}
 
         board = new Piece[8][8];
-        lastMove = null;
+        moveHistory.clear();
         
         String ranks[] = parts[0].split("/");
         if (ranks.length != 8) {
@@ -383,7 +418,9 @@ public class Game {
 			toRow = 3;
 		}
 		
-		lastMove = new Move(Move.MoveType.DoublePawn, fromRow, col, toRow, col, isWhite);
+		Move enPassantMove = new Move(Move.MoveType.DoublePawn, fromRow, col, toRow, col, isWhite);
+		moveHistory.add(enPassantMove);
+		
 	}
 	
 	public void createDefaultBoard() {
@@ -570,6 +607,10 @@ public class Game {
 				}
 			}
 			else if (playedMove.getMoveType() == Move.MoveType.EnPassant) {
+				if (moveHistory == null || moveHistory.isEmpty()) {
+					return null;
+				}
+				Move lastMove = moveHistory.getLast();
 				if (lastMove == null) {
 					return null;
 				}
@@ -668,7 +709,7 @@ public class Game {
 		setPiece(pieceToMove,move.getToRow(),move.getToColumn());
 		deletePiece(move.getFromRow(),move.getFromColumn());
 			
-		lastMove = move;
+		moveHistory.add(move);
 			
 		pieceToMove.moved();
 		if (move.getFromRow() == whiteKingRow && move.getFromColumn() == whiteKingColumn) {
