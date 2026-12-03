@@ -10,11 +10,12 @@ import javax.imageio.*;
 	
 import edu.beykent.chessproject.game.*;
 	
-public class Draw extends JPanel implements Runnable {
+public class Draw extends JPanel implements Runnable , GameEventListener {
 	//Settings
 	public static final int width = 720;
 	public static final int height = 720;
 	final int FPS = 60;
+	private String selectedSquare = null;
 	
 	Thread gameThread;
 	//Calls
@@ -40,31 +41,74 @@ public class Draw extends JPanel implements Runnable {
 		setPreferredSize(new Dimension(width,height));
 		setBackground(Color.DARK_GRAY);
 		loadDrawings();
+		game.addGameEventListener(this);
 		game.createDefaultBoard();
 		
 		//Mouse Listener to handle click functions
 		addMouseListener(new MouseAdapter() {
-			@Override
-			public void mousePressed(MouseEvent e) {
-				int size = squareSize();
-				int x = e.getX() - boardX();
-				int y = e.getY() - boardY();
-				if (x < 0 || y < 0) return;
+		    @Override
+		    public void mousePressed(MouseEvent e) {
+		        int size = squareSize();
+		        int x = e.getX() - boardX();
+		        int y = e.getY() - boardY();
+		        if (x < 0 || y < 0) return;
 
-				int col = x / size;
-				int row = y / size;
-				if (row < 8 && col < 8) {
-					//row column test
-					System.out.println("row " + row + ", col " + col
-						+ " (" + (char) ('a' + col) + (8 - row) + ")");
-				//functions here (connect it to game.java) sob
-					
-				
-				}
-			}
+		        int col = x / size;
+		        int row = y / size;
+		        if (row >= 8 || col >= 8) return;
+
+		        handleClick(game.positionToUCI(row, col)); // e.g. "e2"
+		    }
 		});
 	}
 	
+	private void handleClick(String square) {
+	    if (selectedSquare == null) {
+	        if (isOwnPiece(square)) selectedSquare = square;
+	    } else if (square.equals(selectedSquare)) {
+	        selectedSquare = null;
+	    } else if (isOwnPiece(square)) {
+	        selectedSquare = square;
+	    } else {
+	        String move = selectedSquare + square;
+	        if (game.isMoveValid(move)) {
+	            game.playMove(move);
+	        }
+	        selectedSquare = null;
+	    }
+	    repaint();
+	}
+	
+	private boolean isOwnPiece(String square) {
+	String p = game.getPiece(square);
+	if (p == null)
+	return false;
+	boolean pieceIsWhite = Character.isUpperCase(p.charAt(0));
+	return pieceIsWhite == game.getIsWhitesTurn();
+	}
+	
+	@Override
+	public String onPromotion() {
+		return "Q";
+	}
+
+	@Override
+	public void onGameOver(String state) {
+		if (state.equals("WW")) {
+			JOptionPane.showMessageDialog(this, "White won");
+		} else if (state.equals("BW")) {
+			JOptionPane.showMessageDialog(this, "Black won");
+		} else {
+			JOptionPane.showMessageDialog(this, "Draw");
+		}
+	}
+
+	@Override public void onPieceTaken(String takenOn) {}
+	@Override public void onGameStart() {}
+	@Override public void onUnderCheck(String team) {}
+	@Override public void onPieceMoved(String from, String to, String promotedTo) {}
+	
+
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
 		if (url == null) {
@@ -152,6 +196,16 @@ public class Draw extends JPanel implements Runnable {
 		int size = squareSize;
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
+				String sq = game.positionToUCI(row, col);
+				
+				if (sq.equals(selectedSquare)) {
+				    g2.setColor(new Color(255, 255, 0, 120));
+				    g2.fillRect(boardX + col * size, boardY + row * size, size, size);
+				} else if (selectedSquare != null && game.isMoveValid(selectedSquare + sq)) {
+				    g2.setColor(new Color(0, 200, 0, 110));
+				    g2.fillOval(boardX + col * size + size / 3, boardY + row * size + size / 3, size / 3, size / 3);
+				}
+				
 				Image img = game.getPieceImage(game.positionToUCI(row,col));
 				if (img != null) {
 					g2.drawImage(img, boardX + col * size, boardY + row * size, size, size, null);
