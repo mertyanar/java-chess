@@ -21,20 +21,24 @@ public class UiMain extends JFrame {
 		return new ImageIcon(url).getImage();
 	}
 	
-	void loadImages() {
-		game.setWhitePawnSprite(loadImage("/pieceSprites/whitepawn.png"));
-		game.setWhiteRookSprite(loadImage("/pieceSprites/whiterook.png"));
-		game.setWhiteKnightSprite(loadImage("/pieceSprites/whiteknight.png"));
-		game.setWhiteBishopSprite(loadImage("/pieceSprites/whitebishop.png"));
-		game.setWhiteQueenSprite(loadImage("/pieceSprites/whitequeen.png"));
-		game.setWhiteKingSprite(loadImage("/pieceSprites/whiteking.png"));
-				
-		game.setBlackPawnSprite(loadImage("/pieceSprites/blackpawn.png"));
-		game.setBlackRookSprite(loadImage("/pieceSprites/blackrook.png"));
-		game.setBlackKnightSprite(loadImage("/pieceSprites/blackknight.png"));
-		game.setBlackBishopSprite(loadImage("/pieceSprites/blackbishop.png"));
-		game.setBlackQueenSprite(loadImage("/pieceSprites/blackqueen.png"));
-		game.setBlackKingSprite(loadImage("/pieceSprites/blackking.png"));
+	private void loadPieceImages() {
+		String pieceSpritesFolder = "/sprites/pieceSprites/";
+		
+		//white pieces
+		game.setWhitePawnSprite(loadImage(pieceSpritesFolder + "whitepawn.png"));
+		game.setWhiteRookSprite(loadImage(pieceSpritesFolder + "whiterook.png"));
+		game.setWhiteKnightSprite(loadImage(pieceSpritesFolder + "whiteknight.png"));
+		game.setWhiteBishopSprite(loadImage(pieceSpritesFolder + "whitebishop.png"));
+		game.setWhiteQueenSprite(loadImage(pieceSpritesFolder + "whitequeen.png"));
+		game.setWhiteKingSprite(loadImage(pieceSpritesFolder + "whiteking.png"));
+		
+		//black pieces
+		game.setBlackPawnSprite(loadImage(pieceSpritesFolder + "blackpawn.png"));
+		game.setBlackRookSprite(loadImage(pieceSpritesFolder + "blackrook.png"));
+		game.setBlackKnightSprite(loadImage(pieceSpritesFolder + "blackknight.png"));
+		game.setBlackBishopSprite(loadImage(pieceSpritesFolder + "blackbishop.png"));
+		game.setBlackQueenSprite(loadImage(pieceSpritesFolder + "blackqueen.png"));
+		game.setBlackKingSprite(loadImage(pieceSpritesFolder + "blackking.png"));
 	}
 	
 	public UiMain(Game game){
@@ -43,7 +47,7 @@ public class UiMain extends JFrame {
 			screen.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
 			this.game = game;
-			loadImages();
+			loadPieceImages();
 			game.createDefaultBoard();
 			GameScreen gs = new GameScreen(game);
 			screen.add(gs);

@@ -27,6 +27,9 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 	public static final int black = 1;
 	int currentColor = white;
 	
+	//Misc Images
+	Image validCircle;
+	
 	private int squareSize() {
 	return Math.min(getWidth() / 9, getHeight() / 9);
 	}
@@ -40,7 +43,8 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 	public Draw() {
 		setPreferredSize(new Dimension(width,height));
 		setBackground(Color.DARK_GRAY);
-		loadDrawings();
+		validCircle = loadImage("/sprites/misc/validCircle.png");
+		loadPieceImages();
 		game.addGameEventListener(this);
 		game.createDefaultBoard();
 		
@@ -118,25 +122,26 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 		return new ImageIcon(url).getImage();
 	}
 	
-	private void loadDrawings() {
+	private void loadPieceImages() {
+		String pieceSpritesFolder = "/sprites/pieceSprites/";
 		System.out.print("Loaded");
 		//white pieces
-		game.setWhitePawnSprite(loadImage("/pieceSprites/whitepawn.png"));
-		game.setWhiteRookSprite(loadImage("/pieceSprites/whiterook.png"));
-		game.setWhiteKnightSprite(loadImage("/pieceSprites/whiteknight.png"));
-		game.setWhiteBishopSprite(loadImage("/pieceSprites/whitebishop.png"));
-		game.setWhiteQueenSprite(loadImage("/pieceSprites/whitequeen.png"));
-		game.setWhiteKingSprite(loadImage("/pieceSprites/whiteking.png"));
+		game.setWhitePawnSprite(loadImage(pieceSpritesFolder + "whitepawn.png"));
+		game.setWhiteRookSprite(loadImage(pieceSpritesFolder + "whiterook.png"));
+		game.setWhiteKnightSprite(loadImage(pieceSpritesFolder + "whiteknight.png"));
+		game.setWhiteBishopSprite(loadImage(pieceSpritesFolder + "whitebishop.png"));
+		game.setWhiteQueenSprite(loadImage(pieceSpritesFolder + "whitequeen.png"));
+		game.setWhiteKingSprite(loadImage(pieceSpritesFolder + "whiteking.png"));
 		
 		//black pieces
-		game.setBlackPawnSprite(loadImage("/pieceSprites/blackpawn.png"));
-		game.setBlackRookSprite(loadImage("/pieceSprites/blackrook.png"));
-		game.setBlackKnightSprite(loadImage("/pieceSprites/blackknight.png"));
-		game.setBlackBishopSprite(loadImage("/pieceSprites/blackbishop.png"));
-		game.setBlackQueenSprite(loadImage("/pieceSprites/blackqueen.png"));
-		game.setBlackKingSprite(loadImage("/pieceSprites/blackking.png"));
-		
-		}
+		game.setBlackPawnSprite(loadImage(pieceSpritesFolder + "blackpawn.png"));
+		game.setBlackRookSprite(loadImage(pieceSpritesFolder + "blackrook.png"));
+		game.setBlackKnightSprite(loadImage(pieceSpritesFolder + "blackknight.png"));
+		game.setBlackBishopSprite(loadImage(pieceSpritesFolder + "blackbishop.png"));
+		game.setBlackQueenSprite(loadImage(pieceSpritesFolder + "blackqueen.png"));
+		game.setBlackKingSprite(loadImage(pieceSpritesFolder + "blackking.png"));
+	}
+	
 	public void launchgame() {
 		gameThread = new Thread(this);
 		gameThread.start();
@@ -203,7 +208,7 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 				    g2.fillRect(boardX + col * size, boardY + row * size, size, size);
 				} else if (selectedSquare != null && game.isMoveValid(selectedSquare + sq)) {
 				    g2.setColor(new Color(0, 200, 0, 110));
-				    g2.fillOval(boardX + col * size + size / 3, boardY + row * size + size / 3, size / 3, size / 3);
+					g2.drawImage(validCircle, boardX + col * size, boardY + row * size, size, size, null);
 				}
 				
 				Image img = game.getPieceImage(game.positionToUCI(row,col));
