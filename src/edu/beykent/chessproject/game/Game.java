@@ -109,12 +109,30 @@ public class Game {
 		createEmptyBoard();
 	}
 
-	public String positionToUCI(int row, int column) {
+	public String positionToUci(int row, int column) {
 		String uciRep = "";
 		uciRep += ((char)((int)'a' + column));
 		uciRep += (8 - row);
 		return uciRep;
 	}
+	
+	public String rowToUci(int row) {
+		return String.valueOf(8 - row);
+	}
+	
+	public char columnToUci(int column) {
+		return (char)((int)'a' + column);
+	}
+	
+	public int uciToRow(String uci) {
+		return 8 - ((int)uci.charAt(1) - (int)'0');
+	}
+	
+	public int uciToColumn(String uci) {
+		return (int)uci.charAt(0) - (int)'a';
+	}
+	
+	
 	
 	public void addGameEventListener(GameEventListener listener) {
 		if (!gameEventListeners.contains(listener)) {
@@ -307,6 +325,17 @@ public class Game {
 			return null;
 		}
 		return piece.getPieceChar();
+	}
+	//TODO: ADD TO DOCUMENTATİION + UCI FUNCTIONS ADD THEM TOO
+	public boolean getIsPieceWhite(String input) {
+		input = input.replace(" ","");
+		int inputColumn = (int)(input.charAt(0)) - (int)'a';
+		int inputRow = 8 - ((int)(input.charAt(1)) - (int)'0');
+		Piece piece = getPiece(inputRow,inputColumn);
+		if (piece == null) {
+			return false;
+		}
+		return piece.getIsWhite();
 	}
 	
 	public Image getPieceImage(String input) {
@@ -521,7 +550,7 @@ public class Game {
 	}
 	
 	void setPiece(char FENchar, int row, int column) {
-		char columnChar = ((char)((int)'a' + column));
+		char columnChar = columnToUci(column);
 		switch(FENchar) {
 		case 'P':
 			board[row][column] = new Pawn(true,columnChar);
@@ -781,10 +810,10 @@ public class Game {
 			return;
 		}
 		if (getPiece(move.getToRow(),move.getToColumn()) != null) {
-			onPieceTakenEvent(positionToUCI(move.getToRow(),move.getToColumn()));
+			onPieceTakenEvent(positionToUci(move.getToRow(),move.getToColumn()));
 		}
 		if (move.getMoveType() == Move.MoveType.EnPassant) {
-			onPieceTakenEvent(positionToUCI(move.getFromRow(),move.getToColumn()));
+			onPieceTakenEvent(positionToUci(move.getFromRow(),move.getToColumn()));
 		}
 		
 		String solveConflict = solveConflict(move.getFromRow(),move.getFromColumn(),move.getToRow(),move.getToColumn(),move.getIsWhite(),move.getPieceMoved().getPieceChar());
@@ -848,7 +877,7 @@ public class Game {
 			break;
 		}
 		
-		onPieceMovedEvent(positionToUCI(move.getFromRow(),move.getFromColumn()),positionToUCI(move.getToRow(),move.getToColumn()),promatedTo);
+		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo);
 		isWhitesTurn = !isWhitesTurn;
 		String gameState = evaluateGameState();
 		
@@ -993,7 +1022,7 @@ public class Game {
 			for (int boardColumn = 0; boardColumn < 8; boardColumn ++) {
 				Piece piece = board[boardRow][boardColumn];
 				if(isMoveValid(row,column,boardRow,boardColumn)) {;
-					System.out.print(positionToUCI(boardRow,boardColumn));
+					System.out.print(positionToUci(boardRow,boardColumn));
 				} else if(piece == null) {
 					System.out.print("__");
 				}else {

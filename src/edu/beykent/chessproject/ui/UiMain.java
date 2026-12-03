@@ -2,6 +2,7 @@ package edu.beykent.chessproject.ui;
 
 import java.awt.Dimension;
 import java.awt.Image;
+import java.util.Scanner;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
@@ -48,7 +49,18 @@ public class UiMain extends JFrame {
 
 			this.game = game;
 			loadPieceImages();
-			game.createDefaultBoard();
+			
+			Scanner sc = new Scanner(System.in);
+			System.out.print("Enter a FEN String (leave empty for deafult board): ");
+			String fen = sc.nextLine();
+			if (fen.isBlank()) {
+				game.createDefaultBoard();
+			} else {
+				game.createBoardFromFen(fen);
+			}
+			sc.close();
+			
+			//game.createDefaultBoard();
 			GameScreen gs = new GameScreen(game);
 			screen.add(gs);
 			screen.pack();

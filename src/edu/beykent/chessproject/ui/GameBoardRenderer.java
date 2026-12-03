@@ -4,33 +4,69 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
+import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 
 import edu.beykent.chessproject.game.Game;
 
 public class GameBoardRenderer extends JPanel{
+	
+	boolean isPlayerWhite;
+	boolean isGameMultiplayer;
+	
 	Game game;
 	
 	int rowAmount = 8;
 	int columnAmount = 8;
-	int squareSize = 100;
-	int halfSquareSize = 50;
 	
-	int selectedCellX = 3;
-	int selectedCellY = 2;
+	String selectedCell;
 	
 	Color darkColor;
-	Color darkHighlight;
 	Color lightColor;
-	Color lightHighlight;
+	Color highlightColor;
+	
+	private int squareSize;
+	private int boardX;
+	private int boardY;
+	private int boardSize;
+	
+	//misc Images
+	Image circleTake;
+	Image circleValid;
+	
+	//TODO: Get rid of duplicate loadImage 
+	private Image loadImage(String path) {
+		java.net.URL url = getClass().getResource(path);
+		if (url == null) {
+			System.err.println("MISSING IMAGE: " + path);
+			return null;
+		}
+		return new ImageIcon(url).getImage();
+	}
 	
 	public GameBoardRenderer(Game game) {
+		this.isPlayerWhite = true;
+		this.isGameMultiplayer = true;
+		
 		this.darkColor = new Color(25,25,112);
-		this.darkHighlight = new Color(65,105,225);
 		this.lightColor = new Color(224,255,255);
-		this.lightHighlight = this.darkHighlight;
+		this.highlightColor = new Color(65,105,225);
+
 		this.game = game;
+		selectedCell = "";
+		
+		circleTake = loadImage("/sprites/misc/circleTake.png"); 
+		circleValid = loadImage("/sprites/misc/validCircle.png");
+		
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				handleClick(e.getX(),e.getY());
+			}
+		});
 	}
 	
 	public void paintComponent(Graphics g) {
@@ -41,30 +77,21 @@ public class GameBoardRenderer extends JPanel{
 		int screenHeight = getSize().height;
 		int screenWidth = getSize().width;
 		
-		int squareSize = Math.min(screenWidth / 8, screenHeight / 8);
-		int boardSize = squareSize * 8;
+		squareSize = Math.min(screenWidth / 8, screenHeight / 8);
+		boardSize = squareSize * 8;
 		
-		int boardX = Math.abs(screenWidth - boardSize) / 2;
-		int boardY = Math.abs(screenHeight - boardSize) / 2;
+		boardX = Math.abs(screenWidth - boardSize) / 2;
+		boardY = Math.abs(screenHeight - boardSize) / 2;
 		
+		//Draw Board
 		boolean color = false;
 		for (int row = 0; row < rowAmount; row++) {
 			for (int column = 0; column < columnAmount; column++) {
 				if (color) {
-					if (selectedCellX == row && selectedCellY == column) {
-						g2.setColor(darkHighlight);
-					}
-					else {
-						g2.setColor(darkColor);
-					}
+					g2.setColor(darkColor);
 				}
 				else {
-					if (selectedCellX == row && selectedCellY == column) {
-						g2.setColor(lightHighlight);
-					}
-					else {
-						g2.setColor(lightColor);
-					}
+					g2.setColor(lightColor);
 					
 				}
 				color = !color;
@@ -73,13 +100,85 @@ public class GameBoardRenderer extends JPanel{
 			color = !color;
 		}
 		
+		//Highlight Selected Square
+		if (!selectedCell.isEmpty()) {
+			g2.setColor(highlightColor);
+			g2.fillRect(boardX + game.uciToColumn(selectedCell) * squareSize, boardY + game.uciToRow(selectedCell) * squareSize, squareSize, squareSize);
+		}
+			
+		//Draw Pieces
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
-				Image img = game.getPieceImage(game.positionToUCI(row,col));
+				Image img = game.getPieceImage(game.positionToUci(row,col));
 				if (img != null) {
 					g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, null);
 				}
 			}
 		}
+		
+		//Draw isValidMove
+		for (int row = 0; row < 8; row++) {
+			for (int col = 0; col < 8; col ++) {
+				String targetCell = game.positionToUci(row, col);
+				String move = selectedCell + targetCell;
+				if (selectedCell.isEmpty()) {
+					continue;
+				}
+				if (!game.isMoveValid(move)) {
+					continue;
+				}
+				String p = game.getPiece(targetCell);
+				Image img = circleValid;
+				if (p != null) {
+					img = circleTake;
+				}
+				g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, null);
+				System.out.println("Valid square found at");
+			}
+		}
+	}
+	
+	private boolean isOwnPiece(String square) {
+		if (game.getPiece(square) == null) {
+			return false;
+		}
+		boolean pieceIsWhite = game.getIsPieceWhite(square);
+		if (isGameMultiplayer) {
+			return pieceIsWhite == game.getIsWhitesTurn();
+		}
+		return isPlayerWhite == game.getIsPieceWhite(square);
+	}
+	
+	public void handleClick(int x, int y) {
+		if (x < boardX || x > (boardX + boardSize)){
+			return;
+		}
+		if (y < boardY || y > (boardY + boardSize)){
+			return;
+		}
+		
+		int column = (x - boardX) / squareSize;
+		int row = (y - boardY) / squareSize;
+		String currentCell = game.positionToUci(row, column);
+		boolean isPieceMovable = isOwnPiece(currentCell);
+		
+		if (isPieceMovable) {
+			selectedCell = currentCell;
+		}
+		else {
+			if (selectedCell.isEmpty()) {
+				return;
+			}
+			String movedToCell = game.positionToUci(row, column);
+			String move = selectedCell + movedToCell;
+			System.out.print("CLICKED " + selectedCell + " FROM: " + movedToCell);
+			if (game.isMoveValid(move)) {
+				game.playMove(move);
+				selectedCell = "";
+				System.out.println("AND MOVED: " + selectedCell);
+			}
+		}
+		
+		repaint();
 	}
 }

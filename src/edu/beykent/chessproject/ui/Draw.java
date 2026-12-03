@@ -61,7 +61,7 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 		        int row = y / size;
 		        if (row >= 8 || col >= 8) return;
 
-		        handleClick(game.positionToUCI(row, col)); // e.g. "e2"
+		        handleClick(game.positionToUci(row, col)); // e.g. "e2"
 		    }
 		});
 	}
@@ -201,7 +201,7 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 		int size = squareSize;
 		for (int row = 0; row < 8; row++) {
 			for (int col = 0; col < 8; col++) {
-				String sq = game.positionToUCI(row, col);
+				String sq = game.positionToUci(row, col);
 				
 				if (sq.equals(selectedSquare)) {
 				    g2.setColor(new Color(255, 255, 0, 120));
@@ -211,7 +211,7 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 					g2.drawImage(validCircle, boardX + col * size, boardY + row * size, size, size, null);
 				}
 				
-				Image img = game.getPieceImage(game.positionToUCI(row,col));
+				Image img = game.getPieceImage(game.positionToUci(row,col));
 				if (img != null) {
 					g2.drawImage(img, boardX + col * size, boardY + row * size, size, size, null);
 				}
