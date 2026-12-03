@@ -140,6 +140,44 @@ public class Game {
 		}
 	}
 	
+	public Image getImageFromChar(char fenChar, boolean isWhite) {
+		if (isWhite) {
+			return getImageFromChar(Character.toUpperCase(fenChar));
+		}
+		return getImageFromChar(Character.toLowerCase(fenChar));
+	}
+	
+	//TODO: Add this to documentation as well
+	public Image getImageFromChar(char fenChar) {
+		switch(fenChar) {
+		case 'P':
+			return getWhitePawnSprite();
+		case 'p':
+			return getBlackPawnSprite();
+		case 'B':
+			return getWhiteBishopSprite();
+		case 'b':
+			return getBlackBishopSprite();
+		case 'N':
+			return getWhiteKnightSprite();
+		case 'n':
+			return getBlackKnightSprite();
+		case 'R':
+			return getWhiteRookSprite();
+		case 'r':
+			return getBlackRookSprite();
+		case 'Q':
+			return getWhiteQueenSprite();
+		case 'q':
+			return getBlackQueenSprite();
+		case 'K':
+			return getWhiteKingSprite();
+		case 'k':
+			return getBlackKingSprite();
+		}
+		return null;
+	}
+	
 	public Image getWhitePawnSprite() {
 		return PieceSprites.getWhitePawnSprite();
 	}
@@ -549,9 +587,9 @@ public class Game {
 		setPiece('-',row,column);
 	}
 	
-	void setPiece(char FENchar, int row, int column) {
+	void setPiece(char fenChar, int row, int column) {
 		char columnChar = columnToUci(column);
-		switch(FENchar) {
+		switch(fenChar) {
 		case 'P':
 			board[row][column] = new Pawn(true,columnChar);
 			break;

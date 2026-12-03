@@ -11,13 +11,14 @@ import javax.swing.*;
 import edu.beykent.chessproject.game.Game;
 
 public class GameScreen extends JPanel {
-	JPanel optionsBar,gameBoard,rightSideMenu;
+	JPanel optionsBar,gameBoard;
+	GameHistoryText ght;
 	JProgressBar evalBar;
 	
 	public GameScreen(Game game) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
-		rightSideMenu = new JPanel();
+		ght = new GameHistoryText(game);
 		evalBar = new JProgressBar();
 		
 		this.setLayout(new GridBagLayout());
@@ -47,10 +48,10 @@ public class GameScreen extends JPanel {
 		c.weightx = 0.2;
 		c.gridx = 2;
 		c.gridy = 1;
-		this.add(rightSideMenu,c);
+		this.add(ght,c);
 
 		optionsBar.setBackground(Color.YELLOW);
-		rightSideMenu.setBackground(Color.CYAN);
+		ght.setBackground(Color.CYAN);
 		evalBar.setBackground(Color.GREEN);
 		evalBar.setOrientation(SwingConstants.VERTICAL);
 		

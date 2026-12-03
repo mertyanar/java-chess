@@ -65,7 +65,7 @@ public class UiMain extends JFrame {
 			screen.add(gs);
 			screen.pack();
 
-			screen.setSize(new Dimension(720,720));
+			screen.setSize(new Dimension(960,720));
 			screen.setResizable(true);
 			screen.setVisible(true);
 			screen.setLocationRelativeTo(null);
