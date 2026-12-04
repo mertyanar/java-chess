@@ -57,6 +57,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		this.highlightColor = new Color(65,105,225);
 
 		this.game = game;
+		game.addGameEventListener(this);
 		selectedCell = "";
 		
 		circleTake = loadImage("/sprites/misc/circleTake.png"); 
