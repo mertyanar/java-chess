@@ -12,6 +12,7 @@ import edu.beykent.chessproject.game.Game;
 
 public class GameScreen extends JPanel {
 	JPanel optionsBar,gameBoard;
+	JSlider slider;
 	GameHistoryText ght;
 	JProgressBar evalBar;
 	
@@ -20,10 +21,17 @@ public class GameScreen extends JPanel {
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
 		evalBar = new JProgressBar();
+		slider = new JSlider();
 		
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
-
+		
+		c.fill = GridBagConstraints.HORIZONTAL;
+		c.gridwidth = 3;
+		c.gridx = 0;
+		c.gridy = 0;
+		this.add(slider,c);
+		
 		c.fill = GridBagConstraints.HORIZONTAL;
 		c.gridwidth = 3;
 		c.gridx = 0;
@@ -50,6 +58,7 @@ public class GameScreen extends JPanel {
 		c.gridy = 1;
 		this.add(ght,c);
 
+		slider.setBackground(Color.RED);
 		optionsBar.setBackground(Color.YELLOW);
 		ght.setBackground(Color.CYAN);
 		evalBar.setBackground(Color.GREEN);

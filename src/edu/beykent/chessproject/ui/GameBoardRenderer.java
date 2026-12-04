@@ -133,7 +133,7 @@ public class GameBoardRenderer extends JPanel{
 					img = circleTake;
 				}
 				g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, null);
-				System.out.println("Valid square found at");
+				System.out.println("Valid square found at"+ " " + targetCell);
 			}
 		}
 	}

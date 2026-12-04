@@ -60,8 +60,9 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 		        int col = x / size;
 		        int row = y / size;
 		        if (row >= 8 || col >= 8) return;
-
-		        handleClick(game.positionToUci(row, col)); // e.g. "e2"
+		        if (e.getButton() == MouseEvent.BUTTON1) {
+		        handleClick(game.positionToUci(row, col));
+		        }
 		    }
 		});
 	}
@@ -81,6 +82,10 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 	        selectedSquare = null;
 	    }
 	    repaint();
+	}
+	
+	private void handleRightClick(String square) {
+		//I was planning to do drawing lines to plan the game but it includes math (im lazy yk)
 	}
 	
 	private boolean isOwnPiece(String square) {
