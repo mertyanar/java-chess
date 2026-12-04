@@ -15,6 +15,7 @@ import edu.beykent.chessproject.game.*;
 
 public class UiMain extends JFrame {
 	Game game;
+	NewGameWindow ngw;
 	
 	private Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
@@ -59,10 +60,10 @@ public class UiMain extends JFrame {
 			loadPieceImages();
 			
 			game.createEmptyBoard();
-			GameScreen gs = new GameScreen(game);
+			GameScreen gs = new GameScreen(game, this::onNewGame);
 			//screen.pack();
 			
-			NewGameWindow ngw = new NewGameWindow(game);
+			ngw = new NewGameWindow(game);
 			ngw.setPreferredSize(new Dimension(600,400));
 			ngw.setMaximumSize(new Dimension(600,400));
 			
@@ -72,5 +73,10 @@ public class UiMain extends JFrame {
 			add(rootContainer);
 			setVisible(true);
 		});
+	}
+	
+	public void onNewGame() {
+		System.out.print("OnNewGame");
+		ngw.setVisible(true);
 	}
 }

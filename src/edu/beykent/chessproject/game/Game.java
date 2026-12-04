@@ -425,11 +425,13 @@ public class Game {
 	
 	public void createBoardFromFen(String fen) {
 		if (fen == null || fen.isBlank()) {
-			fen = defaultGameBoardFen;
+			createDefaultBoard();
+			return;
 		}
 		
 		String[] parts = fen.trim().split("\\s+");
 		if (parts.length < 2) {
+			createDefaultBoard();
 			return;
 		}
 
@@ -438,7 +440,8 @@ public class Game {
         
         String ranks[] = parts[0].split("/");
         if (ranks.length != 8) {
-        	return;
+			createDefaultBoard();
+			return;
         }
         
         for (int row = 0; row < 8; row++) {

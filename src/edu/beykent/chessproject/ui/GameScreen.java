@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
@@ -12,17 +14,14 @@ import edu.beykent.chessproject.game.Game;
 
 public class GameScreen extends JPanel {
 	JPanel optionsBar,gameBoard;
-	JSlider slider;
 	GameHistoryText ght;
 	JProgressBar evalBar;
 	
-	public GameScreen(Game game) {
+	public GameScreen(Game game, Runnable onNewGame) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
 		evalBar = new JProgressBar();
-		slider = new JSlider();
-		slider.setFocusable(false);
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
 		
@@ -52,15 +51,19 @@ public class GameScreen extends JPanel {
 		c.gridy = 1;
 		this.add(ght,c);
 
-		slider.setBackground(Color.RED);
 		optionsBar.setBackground(Color.YELLOW);
 		ght.setBackground(Color.CYAN);
 		evalBar.setBackground(Color.GREEN);
 		evalBar.setOrientation(SwingConstants.VERTICAL);
 		
 		optionsBar.setLayout(new BoxLayout(optionsBar,BoxLayout.X_AXIS));
-		JButton jb = new JButton("Click meh");
+		JButton jb = new JButton("New Game");
 		optionsBar.add(jb);
-		optionsBar.add(slider);
+		jb.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				onNewGame.run();
+			}
+		});
 	}
 }
