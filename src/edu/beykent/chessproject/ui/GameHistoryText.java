@@ -79,7 +79,7 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 	}
 
 	@Override
-	public void onGameStart() {
+	public void onGameStart(String fen) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -103,7 +103,7 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 	}
 
 	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo) {
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
 		refresh();
 		
 	}

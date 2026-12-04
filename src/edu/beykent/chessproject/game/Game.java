@@ -425,7 +425,7 @@ public class Game {
 	
 	public void createBoardFromFen(String fen) {
 		if (fen == null || fen.isBlank()) {
-			return;
+			fen = defaultGameBoardFen;
 		}
 		
 		String[] parts = fen.trim().split("\\s+");
@@ -475,7 +475,7 @@ public class Game {
         }
         
         evaluateGameState();
-		onGameStartEvent();
+		onGameStartEvent(fen);
     }
 	
 	void applyCastlingRights(String castlingRights) {
@@ -915,7 +915,7 @@ public class Game {
 			break;
 		}
 		
-		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo);
+		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo,move.getIsWhite());
 		isWhitesTurn = !isWhitesTurn;
 		String gameState = evaluateGameState();
 		
@@ -980,12 +980,12 @@ public class Game {
 		}
 	}
 
-	void onGameStartEvent() {
+	void onGameStartEvent(String boardFen) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onGameStart();
+			eventListener.onGameStart(boardFen);
 		}
 	}
 
@@ -998,12 +998,12 @@ public class Game {
 		}
 	}
 	
-	void onPieceMovedEvent(String from, String to, String promatedTo) {
+	void onPieceMovedEvent(String from, String to, String promatedTo, boolean isWhite) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onPieceMoved(from,to,promatedTo);;
+			eventListener.onPieceMoved(from,to,promatedTo,isWhite);;
 		}
 	}
 

@@ -113,9 +113,9 @@ public class Draw extends JPanel implements Runnable , GameEventListener {
 	}
 
 	@Override public void onPieceTaken(String takenOn) {}
-	@Override public void onGameStart() {}
+	@Override public void onGameStart(String fen) {}
 	@Override public void onUnderCheck(String team) {}
-	@Override public void onPieceMoved(String from, String to, String promotedTo) {}
+	@Override public void onPieceMoved(String from, String to, String promotedTo,boolean isWhite) {}
 	
 
 	private Image loadImage(String path) {

@@ -1,9 +1,20 @@
 package edu.beykent.chessproject.stockfishengine;
 
-import edu.beykent.chessproject.game.GameEventListener;
+import edu.beykent.chessproject.game.*;
 
 public class StockfishEngine implements GameEventListener{
 
+	private Game game;
+	
+	public StockfishEngine(Game game) {
+		this.game = game;
+		game.addGameEventListener(this);
+	}
+	
+	public void setElo(int elo) {
+		System.out.println("Elo has been set to: " + elo);
+	}
+	
 	@Override
 	public void onPieceTaken(String takenOn) {
 		// TODO Auto-generated method stub
@@ -11,7 +22,7 @@ public class StockfishEngine implements GameEventListener{
 	}
 
 	@Override
-	public void onGameStart() {
+	public void onGameStart(String fen) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -35,7 +46,7 @@ public class StockfishEngine implements GameEventListener{
 	}
 
 	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo) {
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
 		// TODO Auto-generated method stub
 		
 	}

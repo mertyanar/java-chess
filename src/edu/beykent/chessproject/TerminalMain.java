@@ -18,11 +18,8 @@ public class TerminalMain implements GameEventListener{
 		Scanner sc = new Scanner(System.in);
 		System.out.print("Enter a FEN String (leave empty for deafult board): ");
 		String fen = sc.nextLine();
-		if (fen.isBlank()) {
-			game.createDefaultBoard();
-		} else {
-			game.createBoardFromFen(fen);
-		}
+		game.createBoardFromFen(fen);
+		
 		while (true) {
 			System.out.println("Game History: " + game.getMoveHistoryAsPgi());
 			game.printBoard();
@@ -55,7 +52,7 @@ public class TerminalMain implements GameEventListener{
 	}
 
 	@Override
-	public void onGameStart() {
+	public void onGameStart(String fen) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -82,7 +79,7 @@ public class TerminalMain implements GameEventListener{
 	}
 
 	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo) {
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
 		// TODO Auto-generated method stub
 		
 	}

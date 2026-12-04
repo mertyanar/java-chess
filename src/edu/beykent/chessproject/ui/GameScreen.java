@@ -22,15 +22,9 @@ public class GameScreen extends JPanel {
 		ght = new GameHistoryText(game);
 		evalBar = new JProgressBar();
 		slider = new JSlider();
-		
+		slider.setFocusable(false);
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
-		
-		c.fill = GridBagConstraints.HORIZONTAL;
-		c.gridwidth = 3;
-		c.gridx = 0;
-		c.gridy = 0;
-		this.add(slider,c);
 		
 		c.fill = GridBagConstraints.HORIZONTAL;
 		c.gridwidth = 3;
@@ -67,5 +61,6 @@ public class GameScreen extends JPanel {
 		optionsBar.setLayout(new BoxLayout(optionsBar,BoxLayout.X_AXIS));
 		JButton jb = new JButton("Click meh");
 		optionsBar.add(jb);
+		optionsBar.add(slider);
 	}
 }
