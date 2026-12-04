@@ -1,11 +1,14 @@
 package edu.beykent.chessproject.ui;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.util.Scanner;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.OverlayLayout;
 import javax.swing.SwingUtilities;
 
 import edu.beykent.chessproject.game.*;
@@ -44,31 +47,30 @@ public class UiMain extends JFrame {
 	
 	public UiMain(Game game){
 		SwingUtilities.invokeLater(() -> {
-			JFrame screen = new JFrame("Chess");
-			screen.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
+			setTitle("Chess");
+			setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+			setSize(new Dimension(960,720));
+			setResizable(true);
+			setLocationRelativeTo(null);
+			
+			JPanel rootContainer = new JPanel();
+			rootContainer.setLayout(new OverlayLayout(rootContainer));
 			this.game = game;
 			loadPieceImages();
 			
-			Scanner sc = new Scanner(System.in);
-			System.out.print("Enter a FEN String (leave empty for deafult board): ");
-			String fen = sc.nextLine();
-			if (fen.isBlank()) {
-				game.createDefaultBoard();
-			} else {
-				game.createBoardFromFen(fen);
-			}
-			sc.close();
-			
-			//game.createDefaultBoard();
+			game.createEmptyBoard();
 			GameScreen gs = new GameScreen(game);
-			screen.add(gs);
-			screen.pack();
-
-			screen.setSize(new Dimension(960,720));
-			screen.setResizable(true);
-			screen.setVisible(true);
-			screen.setLocationRelativeTo(null);
+			//screen.pack();
+			
+			NewGameWindow ngw = new NewGameWindow(game);
+			ngw.setPreferredSize(new Dimension(600,400));
+			ngw.setMaximumSize(new Dimension(600,400));
+			
+			rootContainer.add(ngw);
+			rootContainer.add(gs);
+			
+			add(rootContainer);
+			setVisible(true);
 		});
 	}
 }

@@ -11,8 +11,9 @@ import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.game.GameEventListener;
 
-public class GameBoardRenderer extends JPanel{
+public class GameBoardRenderer extends JPanel implements GameEventListener{
 	
 	boolean isPlayerWhite;
 	boolean isGameMultiplayer;
@@ -115,7 +116,7 @@ public class GameBoardRenderer extends JPanel{
 			for (int col = 0; col < 8; col++) {
 				Image img = game.getPieceImage(game.positionToUci(row,col));
 				if (img != null) {
-					g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, null);
+					g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, this);
 				}
 			}
 		}
@@ -136,7 +137,7 @@ public class GameBoardRenderer extends JPanel{
 				if (p != null) {
 					img = circleTake;
 				}
-				g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, null);
+				g2.drawImage(img, boardX + col * squareSize, boardY + row * squareSize, squareSize, squareSize, this);
 				System.out.println("Valid square found at"+ " " + targetCell);
 			}
 		}
@@ -187,6 +188,41 @@ public class GameBoardRenderer extends JPanel{
 	}
 	public void handleRightClick() {
 	System.out.println("RightClick");	
+	}
+
+	@Override
+	public void onPieceTaken(String takenOn) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onGameStart(String boardFen) {
+		repaint();
+	}
+
+	@Override
+	public String onPromotion() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void onGameOver(String gameState) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onUnderCheck(String team) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
+		// TODO Auto-generated method stub
+		
 	}
 }
 	
