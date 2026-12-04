@@ -64,7 +64,11 @@ public class GameBoardRenderer extends JPanel{
 		addMouseListener(new MouseAdapter() {
 			@Override
 			public void mousePressed(MouseEvent e) {
+				if (e.getButton() == MouseEvent.BUTTON1) {
 				handleClick(e.getX(),e.getY());
+				} else if (e.getButton() == MouseEvent.BUTTON3) {
+					System.out.println("RightClick");
+				}
 			}
 		});
 	}
@@ -181,4 +185,9 @@ public class GameBoardRenderer extends JPanel{
 		
 		repaint();
 	}
+	public void handleRightClick() {
+	System.out.println("RightClick");	
+	}
 }
+	
+	
