@@ -51,4 +51,16 @@ public class StockfishEngine implements GameEventListener{
 		
 	}
 
+	@Override
+	public void onUndoMove(String undoneMove, String lastMove) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRedoMove(String moveRedone) {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

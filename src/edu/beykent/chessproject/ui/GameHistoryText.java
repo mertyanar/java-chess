@@ -107,4 +107,16 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 		refresh();
 		
 	}
+
+	@Override
+	public void onUndoMove(String undoneMove, String lastMove) {
+		refresh();
+		
+	}
+
+	@Override
+	public void onRedoMove(String moveRedone) {
+		// TODO Auto-generated method stub
+		
+	}
 }

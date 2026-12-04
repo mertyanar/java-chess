@@ -35,6 +35,10 @@ public abstract class Piece {
 		hasMoved = true;
 	}
 	
+	public void resetMoved() {
+		hasMoved = false;
+	}
+	
 	public Piece(boolean isWhite, String pieceChar) {
 		setIsWhite(isWhite);
 		setPieceChar(pieceChar);

@@ -65,5 +65,25 @@ public class GameScreen extends JPanel {
 				onNewGame.run();
 			}
 		});
+		
+		JButton undo = new JButton("Undo");
+		optionsBar.add(undo);
+		undo.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				game.undoMove();
+				gameBoard.repaint();
+			}
+		});
+		
+		JButton redo = new JButton("Redo");
+		optionsBar.add(redo);
+		redo.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				game.redoMove();
+				gameBoard.repaint();
+			}
+		});
 	}
 }

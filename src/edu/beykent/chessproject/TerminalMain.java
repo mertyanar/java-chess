@@ -83,4 +83,16 @@ public class TerminalMain implements GameEventListener{
 		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public void onUndoMove(String undoneMove, String lastMove) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRedoMove(String moveRedone) {
+		// TODO Auto-generated method stub
+		
+	}
 }

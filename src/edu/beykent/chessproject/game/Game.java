@@ -328,22 +328,128 @@ public class Game {
 		if (lastMove == moveHistory.getFirst() && lastMove.getMoveType() == Move.MoveType.EnPassant) {
 			return;
 		}
-		redoHistory.add(lastMove);
-		setPiece(lastMove.getPieceMoved(),lastMove.getFromRow(),lastMove.getFromColumn());
-		setPiece(lastMove.getPieceTaken(),lastMove.getToRow(),lastMove.getToColumn());
 		moveHistory.removeLast();
+		redoHistory.add(lastMove);
+		
+		int fromRow = lastMove.getFromRow();
+		int fromCol = lastMove.getFromColumn();
+		int toRow = lastMove.getToRow();
+		int toCol  = lastMove.getToColumn();
+		
+		Piece movedPiece = lastMove.getPieceMoved();
+		Piece takenPiece = lastMove.getPieceTaken();
+		setPiece(movedPiece,fromRow,fromCol);
+		
+		switch(lastMove.getMoveType()) {
+		case EnPassant:
+			deletePiece(toRow,toCol);
+			setPiece(takenPiece,fromRow, toCol);
+			break;
+		case KingSideCastling:
+			deletePiece(toRow,toCol);
+			Piece kingRook = getPiece(fromRow, 5);
+			setPiece(kingRook, fromRow, 7);
+			deletePiece(fromRow,5);
+			if (kingRook != null) {
+				kingRook.resetMoved();
+				movedPiece.resetMoved();
+			}
+			break;
+		case QueenSideCastling:
+			deletePiece(toRow,toCol);
+			Piece queenRook = getPiece(fromRow, 3);
+			setPiece(queenRook, fromRow, 0);
+			deletePiece(fromRow,3);
+			if (queenRook != null) {
+				queenRook.resetMoved();
+				movedPiece.resetMoved();
+			}
+			break;
+		default:
+			setPiece(takenPiece,toRow,toCol);
+			break;
+		}
+		
+		if (movedPiece instanceof King) {
+			if (movedPiece.getIsWhite()) {
+				whiteKingRow = fromRow;
+				whiteKingColumn =  fromCol;
+			}
+			else {
+				blackKingRow = fromRow;
+				blackKingColumn =  fromCol;
+			}
+		}
+		
+		isWhitesTurn = !isWhitesTurn;
+		onUndoEvent(lastMove.getMoveAsUci(),moveHistory.getLast().getMoveAsUci());
 	}
 	
 	public void redoMove() {
 		if (redoHistory == null || redoHistory.isEmpty()) {
 			return;
 		}
-		Move redoMove = redoHistory.getLast();
-		moveHistory.add(redoMove);
-		setPiece(redoMove.getPieceMoved(),redoMove.getFromRow(),redoMove.getFromColumn());
-		setPiece(redoMove.getPieceTaken(),redoMove.getToRow(),redoMove.getToColumn());
+		Move lastMove = redoHistory.getLast();
 		redoHistory.removeLast();
+		moveHistory.add(lastMove);
+		
+		int fromRow = lastMove.getFromRow();
+		int fromCol = lastMove.getFromColumn();
+		int toRow = lastMove.getToRow();
+		int toCol  = lastMove.getToColumn();
+		
+		Piece movedPiece = lastMove.getPieceMoved();
+		setPiece(movedPiece,toRow,toCol);
+		deletePiece(fromRow,fromCol);
+		movedPiece.moved();
+		
+		switch(lastMove.getMoveType()) {
+		case EnPassant:
+			deletePiece(fromRow,toCol);
+			break;
+		case KingSideCastling:
+			Piece kingRook = getPiece(fromRow, 7);
+			setPiece(kingRook, fromRow, 5);
+			deletePiece(fromRow,7);
+			if (kingRook != null) {
+				kingRook.moved();
+			}
+			break;
+		case QueenSideCastling:
+			Piece queenRook = getPiece(fromRow, 0);
+			setPiece(queenRook, fromRow, 3);
+			deletePiece(fromRow,0);
+			if (queenRook != null) {
+				queenRook.moved();
+			}
+			break;
+		case Promotion:
+			char promotion = lastMove.getPromotion().toUpperCase().charAt(0);
+			if (!lastMove.getIsWhite()) {
+				promotion = Character.toLowerCase(promotion);
+			}
+			setPiece(promotion,toRow,toCol);
+			break;
+		default:
+			break;
+		}
+		
+		if (movedPiece instanceof King) {
+			if (movedPiece.getIsWhite()) {
+				whiteKingRow = toRow;
+				whiteKingColumn =  toCol;
+			}
+			else {
+				blackKingRow = toRow;
+				blackKingColumn =  toCol;
+			}
+		}
+		
+		isWhitesTurn = !isWhitesTurn;
+		onRedoEvent(lastMove.getMoveAsUci());
 	}
+	
+	
 	
 	//For example Pa5
 	public void setPiece(String input) {
@@ -437,6 +543,7 @@ public class Game {
 
         board = new Piece[8][8];
         moveHistory.clear();
+        redoHistory.clear();
         
         String ranks[] = parts[0].split("/");
         if (ranks.length != 8) {
@@ -865,6 +972,7 @@ public class Game {
 		deletePiece(move.getFromRow(),move.getFromColumn());
 			
 		moveHistory.add(move);
+		redoHistory.clear();
 			
 		pieceToMove.moved();
 		if (move.getFromRow() == whiteKingRow && move.getFromColumn() == whiteKingColumn) {
@@ -1006,7 +1114,25 @@ public class Game {
 			return;
 		}
 		for (GameEventListener eventListener: gameEventListeners) {
-			eventListener.onPieceMoved(from,to,promatedTo,isWhite);;
+			eventListener.onPieceMoved(from,to,promatedTo,isWhite);
+		}
+	}
+	
+	void onUndoEvent(String undoneMove, String lastMove) {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onUndoMove(undoneMove, lastMove);
+		}
+	}
+	
+	void onRedoEvent(String redoneMove) {
+		if (gameEventListeners.isEmpty()) {
+			return;
+		}
+		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onRedoMove(redoneMove);
 		}
 	}
 

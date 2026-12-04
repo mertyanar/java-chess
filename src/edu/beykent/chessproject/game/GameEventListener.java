@@ -10,4 +10,6 @@ public interface GameEventListener{
 	// Not implemented yet
 	// void onUndoMove();
 	// void onRedoMove();
+	void onUndoMove(String undoneMove, String lastMove);
+	void onRedoMove(String moveRedone);
 }
