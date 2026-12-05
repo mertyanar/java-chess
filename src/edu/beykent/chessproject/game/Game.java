@@ -1078,7 +1078,7 @@ public class Game {
 		String promoteToPiece = "";
 		for (GameEventListener eventListener: gameEventListeners) {
 			String input = eventListener.onPromotion();
-			if(input.isBlank()) {
+			if(input == null || input.isBlank()) {
 				continue;
 			}
 			promoteToPiece = input;

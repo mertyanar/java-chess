@@ -210,7 +210,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	@Override
 	public String onPromotion() {
 		// TODO Auto-generated method stub
-		return null;
+		return "Q";
 	}
 
 	@Override
