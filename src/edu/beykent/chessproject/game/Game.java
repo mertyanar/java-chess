@@ -100,8 +100,6 @@ public class Game {
 	
 	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 	
-	//Move lastMove;
-	
 	public Game() {
 		moveHistory = new ArrayList<Move>();
 		redoHistory = new ArrayList<Move>();
@@ -382,7 +380,11 @@ public class Game {
 		}
 		
 		isWhitesTurn = !isWhitesTurn;
-		onUndoEvent(lastMove.getMoveAsUci(),moveHistory.getLast().getMoveAsUci());
+		if (!moveHistory.isEmpty()) {
+			onUndoEvent(lastMove.getMoveAsUci(),moveHistory.getLast().getMoveAsUci());
+		} else {
+			onUndoEvent(lastMove.getMoveAsUci(),"");
+		}
 	}
 	
 	public void redoMove() {

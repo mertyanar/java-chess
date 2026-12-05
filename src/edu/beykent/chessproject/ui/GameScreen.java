@@ -51,8 +51,8 @@ public class GameScreen extends JPanel {
 		c.gridy = 1;
 		this.add(ght,c);
 
-		optionsBar.setBackground(Color.YELLOW);
-		ght.setBackground(Color.CYAN);
+		optionsBar.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+		
 		evalBar.setBackground(Color.GREEN);
 		evalBar.setOrientation(SwingConstants.VERTICAL);
 		

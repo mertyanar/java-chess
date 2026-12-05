@@ -39,7 +39,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	Image circleValid;
 	
 	//TODO: Get rid of duplicate loadImage 
-	private Image loadImage(String path) {
+	public Image loadImage(String path) {
 		java.net.URL url = getClass().getResource(path);
 		if (url == null) {
 			System.err.println("MISSING IMAGE: " + path);
