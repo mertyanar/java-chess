@@ -28,6 +28,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	Color darkColor;
 	Color lightColor;
 	Color highlightColor;
+	Color checkColor;
 	
 	private int squareSize;
 	private int boardX;
@@ -55,6 +56,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		this.darkColor = new Color(25,25,112);
 		this.lightColor = new Color(224,255,255);
 		this.highlightColor = new Color(65,105,225);
+		this.checkColor = Color.RED;
 
 		this.game = game;
 		game.addGameEventListener(this);
@@ -104,6 +106,19 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 				g2.fillRect(boardX + column*squareSize, boardY + row*squareSize, squareSize , squareSize);
 			}
 			color = !color;
+		}
+		
+		//Highlight Check
+		if (game.isWhiteInCheck()) {
+			String whiteKingPos = game.getWhiteKingPosition();
+			g2.setColor(checkColor);
+			g2.fillRect(boardX + game.uciToColumn(whiteKingPos) * squareSize, boardY + game.uciToRow(whiteKingPos) * squareSize, squareSize, squareSize);
+		}
+		
+		if (game.isBlackInCheck()) {
+			String blackKingPos = game.getBlackKingPosition();
+			g2.setColor(checkColor);
+			g2.fillRect(boardX + game.uciToColumn(blackKingPos) * squareSize, boardY + game.uciToRow(blackKingPos) * squareSize, squareSize, squareSize);
 		}
 		
 		//Highlight Selected Square

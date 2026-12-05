@@ -522,6 +522,17 @@ public class Game {
 		return isPieceUnderAttack(false, blackKingRow, blackKingColumn);
 	}
 	
+	//TODO: Add to docum
+	public String getWhiteKingPosition() {
+		String pos = positionToUci(whiteKingRow,whiteKingColumn);
+		return pos;
+	}
+
+	public String getBlackKingPosition() {
+		String pos = positionToUci(blackKingRow,blackKingColumn);
+		return pos;
+	}
+	
 	public void createEmptyBoard(){
         board = new Piece[8][8];
 		
