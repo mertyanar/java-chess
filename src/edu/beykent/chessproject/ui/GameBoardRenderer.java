@@ -39,16 +39,6 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	Image circleTake;
 	Image circleValid;
 	
-	//TODO: Get rid of duplicate loadImage 
-	public Image loadImage(String path) {
-		java.net.URL url = getClass().getResource(path);
-		if (url == null) {
-			System.err.println("MISSING IMAGE: " + path);
-			return null;
-		}
-		return new ImageIcon(url).getImage();
-	}
-	
 	public GameBoardRenderer(Game game) {
 		this.isPlayerWhite = true;
 		this.isGameMultiplayer = true;
@@ -62,8 +52,8 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		game.addGameEventListener(this);
 		selectedCell = "";
 		
-		circleTake = loadImage("/sprites/misc/circleTake.png"); 
-		circleValid = loadImage("/sprites/misc/validCircle.png");
+		circleTake = UiUtils.loadImage("/sprites/misc/circleTake.png"); 
+		circleValid = UiUtils.loadImage("/sprites/misc/validCircle.png");
 		
 		addMouseListener(new MouseAdapter() {
 			@Override

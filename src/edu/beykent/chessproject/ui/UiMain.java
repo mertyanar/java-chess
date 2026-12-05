@@ -17,33 +17,24 @@ public class UiMain extends JFrame {
 	Game game;
 	NewGameWindow ngw;
 	
-	private Image loadImage(String path) {
-		java.net.URL url = getClass().getResource(path);
-		if (url == null) {
-			System.err.println("MISSING IMAGE: " + path);
-			return null;
-		}
-		return new ImageIcon(url).getImage();
-	}
-	
 	private void loadPieceImages() {
 		String pieceSpritesFolder = "/sprites/pieceSprites/";
 		
 		//white pieces
-		game.setWhitePawnSprite(loadImage(pieceSpritesFolder + "whitepawn.png"));
-		game.setWhiteRookSprite(loadImage(pieceSpritesFolder + "whiterook.png"));
-		game.setWhiteKnightSprite(loadImage(pieceSpritesFolder + "whiteknight.png"));
-		game.setWhiteBishopSprite(loadImage(pieceSpritesFolder + "whitebishop.png"));
-		game.setWhiteQueenSprite(loadImage(pieceSpritesFolder + "whitequeen.png"));
-		game.setWhiteKingSprite(loadImage(pieceSpritesFolder + "whiteking.png"));
+		game.setWhitePawnSprite(UiUtils.loadImage(pieceSpritesFolder + "whitepawn.png"));
+		game.setWhiteRookSprite(UiUtils.loadImage(pieceSpritesFolder + "whiterook.png"));
+		game.setWhiteKnightSprite(UiUtils.loadImage(pieceSpritesFolder + "whiteknight.png"));
+		game.setWhiteBishopSprite(UiUtils.loadImage(pieceSpritesFolder + "whitebishop.png"));
+		game.setWhiteQueenSprite(UiUtils.loadImage(pieceSpritesFolder + "whitequeen.png"));
+		game.setWhiteKingSprite(UiUtils.loadImage(pieceSpritesFolder + "whiteking.png"));
 		
 		//black pieces
-		game.setBlackPawnSprite(loadImage(pieceSpritesFolder + "blackpawn.png"));
-		game.setBlackRookSprite(loadImage(pieceSpritesFolder + "blackrook.png"));
-		game.setBlackKnightSprite(loadImage(pieceSpritesFolder + "blackknight.png"));
-		game.setBlackBishopSprite(loadImage(pieceSpritesFolder + "blackbishop.png"));
-		game.setBlackQueenSprite(loadImage(pieceSpritesFolder + "blackqueen.png"));
-		game.setBlackKingSprite(loadImage(pieceSpritesFolder + "blackking.png"));
+		game.setBlackPawnSprite(UiUtils.loadImage(pieceSpritesFolder + "blackpawn.png"));
+		game.setBlackRookSprite(UiUtils.loadImage(pieceSpritesFolder + "blackrook.png"));
+		game.setBlackKnightSprite(UiUtils.loadImage(pieceSpritesFolder + "blackknight.png"));
+		game.setBlackBishopSprite(UiUtils.loadImage(pieceSpritesFolder + "blackbishop.png"));
+		game.setBlackQueenSprite(UiUtils.loadImage(pieceSpritesFolder + "blackqueen.png"));
+		game.setBlackKingSprite(UiUtils.loadImage(pieceSpritesFolder + "blackking.png"));
 	}
 	
 	public UiMain(Game game){
