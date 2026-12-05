@@ -237,6 +237,26 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		// TODO Auto-generated method stub
 		
 	}
+	
+	public void setWhiteTeam() {
+		isPlayerWhite = true;
+	}
+	
+	public void setBlackTeam() {
+		isPlayerWhite = false;
+	}
+	
+	public void setMultiplayer(boolean isMulti) {
+		isGameMultiplayer = isMulti;
+	}
+	
+	public boolean isMultiplayer(){
+		return isGameMultiplayer;
+	}
+	
+	public boolean isPlayerWhite() {
+		return isPlayerWhite();
+	}
 }
 	
 	

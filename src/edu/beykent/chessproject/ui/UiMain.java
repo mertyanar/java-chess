@@ -63,7 +63,7 @@ public class UiMain extends JFrame {
 			GameScreen gs = new GameScreen(game, this::onNewGame);
 			//screen.pack();
 			
-			ngw = new NewGameWindow(game);
+			ngw = new NewGameWindow(game,gs.getBoard());
 			ngw.setPreferredSize(new Dimension(600,400));
 			ngw.setMaximumSize(new Dimension(600,400));
 			

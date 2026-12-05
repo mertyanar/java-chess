@@ -8,6 +8,7 @@ import java.awt.event.ActionListener;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 
@@ -19,8 +20,9 @@ public class NewGameWindow extends JPanel {
 	private JTextField fenStringInput;
 	private JButton confirmButton;
 	private JSlider difficultySlider;
+	private JRadioButton isWhite,isBlack,isMultiplayer;
 	
-	public NewGameWindow(Game game) {
+	public NewGameWindow(Game game, GameBoardRenderer gameBoard) {
 		this.game = game;
 		JLabel textLabel = new JLabel("New Game Window");
 		fenStringInput = new JTextField();
@@ -34,11 +36,49 @@ public class NewGameWindow extends JPanel {
 				submit();
 			}
 		});
+		isWhite = new JRadioButton("Team: White");
+		isBlack = new JRadioButton("Team: Black");
+		isMultiplayer = new JRadioButton("Local Game");
+		
+		isWhite.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				isBlack.setSelected(false);
+				isMultiplayer.setSelected(false);
+				gameBoard.setWhiteTeam();
+				gameBoard.setMultiplayer(false);
+			}
+		});
+		isBlack.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				isWhite.setSelected(false);
+				isMultiplayer.setSelected(false);
+				gameBoard.setBlackTeam();
+				gameBoard.setMultiplayer(false);
+			}
+		});
+		isMultiplayer.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				isBlack.setSelected(false);
+				isWhite.setSelected(false);
+				gameBoard.setWhiteTeam();
+				gameBoard.setMultiplayer(true);
+			}
+		});
+		isMultiplayer.setSelected(true);
+		
 		add(textLabel);
 		add(fenStringInput);
 		add(difficultySlider);
-		add(confirmButton);
 		this.setBackground(Color.LIGHT_GRAY);
+		add(isWhite);
+		add(isBlack);
+		add(isMultiplayer);
+		
+		
+		add(confirmButton);
 	}
 	
 	public void submit() {

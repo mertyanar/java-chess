@@ -13,7 +13,8 @@ import javax.swing.*;
 import edu.beykent.chessproject.game.Game;
 
 public class GameScreen extends JPanel {
-	JPanel optionsBar,gameBoard;
+	JPanel optionsBar;
+	GameBoardRenderer gameBoard;
 	GameHistoryText ght;
 	JProgressBar evalBar;
 	
@@ -72,6 +73,9 @@ public class GameScreen extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				game.undoMove();
+				if (!gameBoard.isMultiplayer()) {
+					game.undoMove();
+				}
 				gameBoard.repaint();
 			}
 		});
@@ -82,8 +86,15 @@ public class GameScreen extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				game.redoMove();
+				if (!gameBoard.isMultiplayer()) {
+					game.redoMove();
+				}
 				gameBoard.repaint();
 			}
 		});
+	}
+	
+	public GameBoardRenderer getBoard() {
+		return gameBoard;
 	}
 }
