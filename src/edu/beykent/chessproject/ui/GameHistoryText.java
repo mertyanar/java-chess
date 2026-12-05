@@ -12,7 +12,9 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
@@ -22,7 +24,8 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 	
 	Game game;
 	JPanel gridPanel;
-
+	JScrollPane scrollPane;
+	
 	GridBagConstraints gridSettings;
 	
 	public GameHistoryText(Game game) {	
@@ -46,7 +49,7 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 		wrapper.setOpaque(false);
 		wrapper.add(gridPanel,BorderLayout.NORTH);
 		
-		JScrollPane scrollPane = new JScrollPane();
+		scrollPane = new JScrollPane();
 		scrollPane.setViewportView(wrapper);
 		scrollPane.setOpaque(false);
 		scrollPane.getViewport().setOpaque(false);
@@ -117,6 +120,11 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 		
 		gridPanel.revalidate();
 		gridPanel.repaint();
+		
+		SwingUtilities.invokeLater(()->{
+			JScrollBar verticalBar = scrollPane.getVerticalScrollBar();
+			verticalBar.setValue(verticalBar.getMaximum());
+		});
 	}
 	
 	@Override
