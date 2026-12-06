@@ -16,6 +16,7 @@ import edu.beykent.chessproject.game.GameEventListener;
 
 public class GameBoardRenderer extends JPanel implements GameEventListener{
 	
+	boolean isGamePlaying;
 	boolean isPlayerWhite;
 	boolean isGameMultiplayer;
 	
@@ -41,6 +42,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	Image circleValid;
 	
 	public GameBoardRenderer(Game game) {
+		this.isGamePlaying = false;
 		this.isPlayerWhite = true;
 		this.isGameMultiplayer = true;
 		
@@ -162,6 +164,9 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	}
 	
 	public void handleClick(int x, int y) {
+		if (!isGamePlaying) {
+			return;
+		}
 		if (x < boardX || x > (boardX + boardSize)){
 			return;
 		}
@@ -205,6 +210,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 
 	@Override
 	public void onGameStart(String boardFen) {
+		isGamePlaying = true;
 		repaint();
 	}
 
@@ -228,7 +234,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 
 	@Override
 	public void onGameOver(String gameState) {
-		// TODO Auto-generated method stub
+		isGamePlaying = false;
 		
 	}
 
