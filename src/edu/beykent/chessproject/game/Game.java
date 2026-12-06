@@ -98,6 +98,9 @@ public class Game {
 	int blackKingRow;
 	int blackKingColumn;
 	
+	int halfMoveCounter;
+	int fullMoveCounter;
+	
 	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 	
 	public Game() {
@@ -333,6 +336,7 @@ public class Game {
 		int fromCol = lastMove.getFromColumn();
 		int toRow = lastMove.getToRow();
 		int toCol  = lastMove.getToColumn();
+		int prevHalfMoveCounter = lastMove.getPrevHalfMoveCounter();
 		
 		Piece movedPiece = lastMove.getPieceMoved();
 		Piece takenPiece = lastMove.getPieceTaken();
@@ -380,6 +384,9 @@ public class Game {
 		}
 		
 		isWhitesTurn = !isWhitesTurn;
+		halfMoveCounter = prevHalfMoveCounter;
+		if(!lastMove.getIsWhite()) {fullMoveCounter --;}
+		
 		if (!moveHistory.isEmpty()) {
 			onUndoEvent(lastMove.getMoveAsUci(),moveHistory.getLast().getMoveAsUci());
 		} else {
@@ -399,6 +406,7 @@ public class Game {
 		int fromCol = lastMove.getFromColumn();
 		int toRow = lastMove.getToRow();
 		int toCol  = lastMove.getToColumn();
+		int postHalfMoveCounter = lastMove.getPostHalfMoveCounter();
 		
 		Piece movedPiece = lastMove.getPieceMoved();
 		setPiece(movedPiece,toRow,toCol);
@@ -448,6 +456,9 @@ public class Game {
 		}
 		
 		isWhitesTurn = !isWhitesTurn;
+		halfMoveCounter = postHalfMoveCounter;
+		if(!lastMove.getIsWhite()) {fullMoveCounter ++;}
+		
 		onRedoEvent(lastMove.getMoveAsUci());
 	}
 	
@@ -541,7 +552,10 @@ public class Game {
 	
 	public void createEmptyBoard(){
         board = new Piece[8][8];
-		
+        
+        halfMoveCounter = 0;
+    	fullMoveCounter = 0;
+    	
 		whiteKingRow = 0;
 		whiteKingColumn = 0;
 		blackKingRow = 0;
@@ -561,6 +575,8 @@ public class Game {
 		}
 
         board = new Piece[8][8];
+        halfMoveCounter = 0;
+    	fullMoveCounter = 1;
         moveHistory.clear();
         redoHistory.clear();
         
@@ -601,6 +617,14 @@ public class Game {
         
         if (parts.length > 3 && !parts[3].equals("-")) {
         	applyEnPassant(parts[3]);
+        }
+        
+        if (parts.length > 4) {
+        	halfMoveCounter = Integer.parseInt(parts[4]);
+        }
+        
+        if (parts.length > 5) {
+        	fullMoveCounter = Integer.parseInt(parts[5]);
         }
         
         evaluateGameState();
@@ -706,10 +730,34 @@ public class Game {
 				}
 		}
 		
+		if (threeMoveRepitition() || fiftyMoveRuleCheck()) {
+			gameState = "D";
+		}
+		
 		if (!gameState.isBlank()) {
 			onGameOverEvent(gameState);
 		}
 		return gameState;
+	}
+	
+	boolean threeMoveRepitition() {
+		if (moveHistory.size() < 6) {
+			return false;
+		}
+		if (!(moveHistory.get(0).equals(moveHistory.get(2)) && moveHistory.get(2).equals(moveHistory.get(4)))) {
+			return false;
+		}
+		if (!(moveHistory.get(1).equals(moveHistory.get(3)) && moveHistory.get(2).equals(moveHistory.get(5)))) {
+			return false;
+		}
+		return true;
+	}
+	
+	boolean fiftyMoveRuleCheck() {
+		if (halfMoveCounter > 99) {
+			return true;
+		}
+		return false;
 	}
 	
 	void deletePiece(int row, int column) {
@@ -1061,15 +1109,24 @@ public class Game {
 		
 		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo,move.getIsWhite());
 		isWhitesTurn = !isWhitesTurn;
-		String gameState = evaluateGameState();
-		
 		
 		if(move.getIsWhite()) {
 			move.setMoveCheck(isBlackInCheck());
 		}
 		else {
+			fullMoveCounter ++;
 			move.setMoveCheck(isWhiteInCheck());
 		}
+		
+		move.setPrevHalfMoveCounter(halfMoveCounter);
+		halfMoveCounter++;
+		if (move.getPieceTaken() != null || move.getPieceMoved() instanceof Pawn) {
+			halfMoveCounter = 0;
+		}
+		move.setPostHalfMoveCounter(halfMoveCounter);
+		
+		String gameState = evaluateGameState();
+		
 		if (gameState.equals("WW") || gameState.equals("BW")) {
 			move.setMoveMate(true);
 		}

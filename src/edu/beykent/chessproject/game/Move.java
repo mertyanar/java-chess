@@ -21,6 +21,8 @@ public class Move {
 	private boolean isMoveMate;
 	private String conflictName;
 	private String promotion;
+	private int prevHalfMoveCounter;
+	private int postHalfMoveCounter;
 
 	public Move(Piece[][] board, MoveType moveType, int fromRow, int fromColumn, int toRow, int toColumn) {
 		Piece pieceTaken;
@@ -221,5 +223,37 @@ public class Move {
 
 	public void setPromotion(String promotion) {
 		this.promotion = promotion;
+	}
+	
+	public boolean isMoveEqual(Move move) {
+		if (move.fromRow != fromRow) {
+			return false;
+		}
+		if (move.fromColumn != fromColumn) {
+			return false;
+		}
+		if (move.toRow != toRow) {
+			return false;
+		}
+		if (move.toColumn != toColumn) {
+			return false;
+		}
+		return true;
+	}
+
+	public int getPrevHalfMoveCounter() {
+		return prevHalfMoveCounter;
+	}
+
+	public void setPrevHalfMoveCounter(int prevHalfMoveCounter) {
+		this.prevHalfMoveCounter = prevHalfMoveCounter;
+	}
+	
+	public int getPostHalfMoveCounter() {
+		return postHalfMoveCounter;
+	}
+
+	public void setPostHalfMoveCounter(int postHalfMoveCounter) {
+		this.postHalfMoveCounter = postHalfMoveCounter;
 	}
 }
