@@ -9,6 +9,7 @@ import java.awt.event.MouseEvent;
 
 import javax.swing.ImageIcon;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
@@ -209,7 +210,19 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 
 	@Override
 	public String onPromotion() {
-		// TODO Auto-generated method stub
+		repaint();
+		String[] buttons = {"Queen", "Rook", "Bishop", "Knight"};
+		int choice = JOptionPane.showOptionDialog(null, "Select a piece to promote", "Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, buttons, null);
+		switch(choice) {
+		case 0:
+			return "Q";
+		case 1:
+			return "R";
+		case 2:
+			return "B";
+		case 3:
+			return "K";
+		}
 		return "Q";
 	}
 

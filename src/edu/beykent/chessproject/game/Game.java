@@ -48,7 +48,7 @@ import edu.beykent.chessproject.game.pieces.*;
 *   public void setPiece(String input) //Input syntax for set piece is FEN+POSITION for example: setPiece(Pd2)
 *	public String getPiece(String input) //Returns piece in FEN syntax for example: P
 *	public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
-*	public void playMove(String input) //Plays the move uses UCI syntax for example playMove(d2d4)
+*	public void playMove(String input) //Plays the move uses UCI syntax for example playMove(d2d4) or playMove(e7e8Q)
 *	public boolean isMoveValid(String input) //Checks if the move is valid uses UCI syntax for example isMoveValid(d2d4)
 *	public boolean isWhiteInCheck()
 *	public boolean isBlackInCheck()
@@ -495,14 +495,20 @@ public class Game {
 		return piece.getImage();
 	}
 	
-	//For example e2d4
+	//For example e2d4 or e7e8Q
 	public void playMove(String input) {
 		input = input.replace(" ","");
 		int inputFromColumn = (int)(input.charAt(0)) - (int)'a';
 		int inputFromRow = 8 - ((int)(input.charAt(1)) - (int)'0');
 		int inputToColumn = (int)(input.charAt(2)) - (int)'a';
 		int inputToRow = 8 - ((int)(input.charAt(3)) - (int)'0');
-		playMove(inputFromRow, inputFromColumn, inputToRow, inputToColumn);
+		if (input.length() > 4) {
+			String promotedTo = String.valueOf(input.charAt(5));
+			playMove(inputFromRow, inputFromColumn, inputToRow, inputToColumn,promotedTo);
+		}
+		else {
+			playMove(inputFromRow, inputFromColumn, inputToRow, inputToColumn);
+		}
 	}
 	
 	public boolean isMoveValid(String input) {
@@ -958,6 +964,15 @@ public class Game {
 		return conflictName;
 	}
 	
+	void playMove(int fromRow, int fromColumn, int toRow, int toColumn, String toPromoteTo) {
+		Move move = getMove(fromRow,fromColumn,toRow,toColumn);
+		if (move == null) {
+			return;
+		}
+		move.setPromotion(toPromoteTo.trim().toUpperCase());
+		playMove(move);
+	}
+	
 	void playMove(int fromRow, int fromColumn, int toRow, int toColumn) {
 		Move move = getMove(fromRow,fromColumn,toRow,toColumn);
 		if (move == null) {
@@ -999,39 +1014,44 @@ public class Game {
 		String promatedTo = "";
 		
 		switch(move.getMoveType()) {
-		case Move.MoveType.Normal:
+		case Normal:
 			break;
-		case Move.MoveType.DoublePawn:
+		case DoublePawn:
 			break;
-		case Move.MoveType.QueenSideCastling:
+		case QueenSideCastling:
 			Piece rookQueenSide = getPiece(move.getToRow(), 0);
 			setPiece(rookQueenSide,move.getFromRow(), 3);
 			deletePiece(move.getToRow(), 0);
 			rookQueenSide.moved();
 			break;
-		case Move.MoveType.KingSideCastling:
+		case KingSideCastling:
 			Piece rookKingSide = getPiece(move.getToRow(), 7);
 			setPiece(rookKingSide,move.getFromRow(), 5);
 			deletePiece(move.getToRow(), 7);
 			rookKingSide.moved();
 			break;
-		case Move.MoveType.Promotion:
-			promatedTo = onPromotionEvent().toLowerCase();
+		case Promotion:
+			if (!move.getPromotion().isBlank()) {
+				promatedTo = move.getPromotion().toUpperCase();
+			}
+			else {
+				promatedTo = onPromotionEvent().toUpperCase();
+			}
 			if (promatedTo.isBlank()) {
 				setPiece(new Queen(move.getIsWhite()),move.getToRow(),move.getToColumn());
 				move.setPromotion("Q");
 			}
 			else {
 				if(move.getIsWhite()) {
-					setPiece(promatedTo.toUpperCase().charAt(0),move.getToRow(),move.getToColumn());
-				}
-				else {
 					setPiece(promatedTo.charAt(0),move.getToRow(),move.getToColumn());
 				}
-				move.setPromotion(promatedTo.toUpperCase());
+				else {
+					setPiece(promatedTo.toLowerCase().charAt(0),move.getToRow(),move.getToColumn());
+				}
+				move.setPromotion(promatedTo);
 			}
 			break;
-		case Move.MoveType.EnPassant:
+		case EnPassant:
 			setPiece(null,move.getFromRow(),move.getToColumn());
 			break;
 		default:
