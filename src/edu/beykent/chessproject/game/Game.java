@@ -102,11 +102,13 @@ public class Game {
 	int fullMoveCounter;
 	
 	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	ArrayList<String> positionHistory;
 	
 	public Game() {
 		moveHistory = new ArrayList<Move>();
 		redoHistory = new ArrayList<Move>();
 		gameEventListeners = new ArrayList<GameEventListener>();
+		positionHistory = new ArrayList<String>();
 		createEmptyBoard();
 	}
 
@@ -741,16 +743,17 @@ public class Game {
 	}
 	
 	boolean threeMoveRepitition() {
-		if (moveHistory.size() < 6) {
-			return false;
+		String currentBoardState = getBoardAsFen();
+		int boardRep = 0;
+		for (Move move: moveHistory) {
+			if (move.getFenBoardState() == null) {
+				return false;
+			}
+			if (move.getFenBoardState().equals(currentBoardState)) {
+				boardRep++;
+			}
 		}
-		if (!(moveHistory.get(0).equals(moveHistory.get(2)) && moveHistory.get(2).equals(moveHistory.get(4)))) {
-			return false;
-		}
-		if (!(moveHistory.get(1).equals(moveHistory.get(3)) && moveHistory.get(2).equals(moveHistory.get(5)))) {
-			return false;
-		}
-		return true;
+		return (boardRep >= 3);
 	}
 	
 	boolean fiftyMoveRuleCheck() {
@@ -1124,6 +1127,7 @@ public class Game {
 			halfMoveCounter = 0;
 		}
 		move.setPostHalfMoveCounter(halfMoveCounter);
+		move.setFenBoardState(getBoardAsFen());
 		
 		String gameState = evaluateGameState();
 		
@@ -1226,6 +1230,29 @@ public class Game {
 		}
 	}
 
+	String getBoardAsFen() {
+		String fen = "";
+		int spaceCounter = 0;
+		for (int r = 0; r < 8; r++) {
+			for (int c = 0; c < 8; c++) {
+				if(getPiece(r,c) == null) {
+					spaceCounter++;
+				}else {
+					if (spaceCounter > 0) {
+						fen += spaceCounter;
+						spaceCounter = 0;
+					}
+					fen += getPiece(r,c);
+				}
+			}
+			if (spaceCounter > 0) {
+				fen += spaceCounter;
+				spaceCounter = 0;
+			}
+			fen += "/";
+		}
+		return fen;
+	}
 	//DEBUG CODE
 	public void printBoardHeader() {
 		if(isWhitesTurn) {
@@ -1233,25 +1260,30 @@ public class Game {
 		}else {
 			System.out.println("Black's Turn To Play");
 		}
-		System.out.println(" _a__b__c__d__e__f__g__h_");
+	}
+	
+	String getBoardAsPrintableStringRep() {
+		String boardRep = " _a__b__c__d__e__f__g__h_ \n";
+		for (int r = 0; r < 8; r++) {
+			boardRep += (8 - r);
+			boardRep += ("|");
+			for (int c = 0; c < 8; c++) {
+				Piece piece = getPiece(r,c);
+				if(piece == null) {
+					boardRep += ("__");
+				} else {
+					boardRep += (piece + "_");
+				}
+				boardRep += ("|");
+			}
+			boardRep += ("\n");
+		}
+		return boardRep;
 	}
 	
 	public void printBoard() {
 		printBoardHeader();
-		for (int r = 0; r < 8; r++) {
-			System.out.print(8 - r);
-			System.out.print("|");
-			for (int c = 0; c < 8; c++) {
-				Piece piece = getPiece(r,c);
-				if(piece == null) {
-					System.out.print("__");
-				} else {
-					System.out.print(piece + "_");
-				}
-				System.out.print("|");
-			}
-			System.out.print("\n");
-		}
+		System.out.print(getBoardAsPrintableStringRep());
 	}
 	
 	public void visualizePieceMovement(String input) {

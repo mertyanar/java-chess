@@ -23,6 +23,7 @@ public class Move {
 	private String promotion;
 	private int prevHalfMoveCounter;
 	private int postHalfMoveCounter;
+	private String fenBoardState;
 
 	public Move(Piece[][] board, MoveType moveType, int fromRow, int fromColumn, int toRow, int toColumn) {
 		Piece pieceTaken;
@@ -255,5 +256,13 @@ public class Move {
 
 	public void setPostHalfMoveCounter(int postHalfMoveCounter) {
 		this.postHalfMoveCounter = postHalfMoveCounter;
+	}
+
+	public String getFenBoardState() {
+		return fenBoardState;
+	}
+
+	public void setFenBoardState(String fenBoardState) {
+		this.fenBoardState = fenBoardState;
 	}
 }
