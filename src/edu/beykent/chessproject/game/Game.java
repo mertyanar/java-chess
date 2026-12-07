@@ -628,9 +628,9 @@ public class Game {
         if (parts.length > 5) {
         	fullMoveCounter = Integer.parseInt(parts[5]);
         }
-        
-        evaluateGameState();
+
 		onGameStartEvent(fen);
+        evaluateGameState();
     }
 	
 	void applyCastlingRights(String castlingRights) {
