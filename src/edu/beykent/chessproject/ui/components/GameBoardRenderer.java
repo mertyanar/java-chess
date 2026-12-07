@@ -1,4 +1,4 @@
-package edu.beykent.chessproject.ui;
+package edu.beykent.chessproject.ui.components;
 
 import java.awt.Color;
 import java.awt.Graphics;
@@ -13,6 +13,7 @@ import javax.swing.JOptionPane;
 
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
+import edu.beykent.chessproject.ui.UiUtils;
 
 public class GameBoardRenderer extends JPanel implements GameEventListener{
 	

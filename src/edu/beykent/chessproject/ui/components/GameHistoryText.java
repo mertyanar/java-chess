@@ -1,4 +1,4 @@
-package edu.beykent.chessproject.ui;
+package edu.beykent.chessproject.ui.components;
 
 import java.awt.BorderLayout;
 import java.awt.Color;

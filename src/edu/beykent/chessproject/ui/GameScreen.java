@@ -11,18 +11,19 @@ import java.awt.event.ActionListener;
 import javax.swing.*;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.ui.components.*;
 
 public class GameScreen extends JPanel {
 	JPanel optionsBar;
 	GameBoardRenderer gameBoard;
 	GameHistoryText ght;
-	JProgressBar evalBar;
+	EvalBar evalBar;
 	
 	public GameScreen(Game game, Runnable onNewGame) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
-		evalBar = new JProgressBar();
+		evalBar = new EvalBar();
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
 		
@@ -53,9 +54,6 @@ public class GameScreen extends JPanel {
 		this.add(ght,c);
 
 		optionsBar.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-		
-		evalBar.setBackground(Color.GREEN);
-		evalBar.setOrientation(SwingConstants.VERTICAL);
 		
 		optionsBar.setLayout(new BoxLayout(optionsBar,BoxLayout.X_AXIS));
 		JButton jb = new JButton("New Game");

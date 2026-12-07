@@ -12,6 +12,7 @@ import javax.swing.OverlayLayout;
 import javax.swing.SwingUtilities;
 
 import edu.beykent.chessproject.game.*;
+import edu.beykent.chessproject.ui.components.NewGameWindow;
 
 public class UiMain extends JFrame {
 	Game game;
