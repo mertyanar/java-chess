@@ -45,7 +45,13 @@ public class NewGameWindow extends JPanel {
 		isBlack = new JRadioButton("Team: Black");
 		isMultiplayer = new JRadioButton("Local Game");
 		
+		fenStringInput.setFocusable(false);
 		difficultySlider.setFocusable(false);
+		difficultyTextInput.setFocusable(false);
+		confirmButton.setFocusable(false);
+		isWhite.setFocusable(false);
+		isBlack.setFocusable(false);
+		isMultiplayer.setFocusable(false);
 		
 		confirmButton.addActionListener(new ActionListener() {
 			@Override
@@ -57,6 +63,7 @@ public class NewGameWindow extends JPanel {
 		isWhite.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				isWhite.setSelected(true);
 				isBlack.setSelected(false);
 				isMultiplayer.setSelected(false);
 				gameBoard.setWhiteTeam();
@@ -66,6 +73,7 @@ public class NewGameWindow extends JPanel {
 		isBlack.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				isBlack.setSelected(true);
 				isWhite.setSelected(false);
 				isMultiplayer.setSelected(false);
 				gameBoard.setBlackTeam();
@@ -75,6 +83,7 @@ public class NewGameWindow extends JPanel {
 		isMultiplayer.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				isMultiplayer.setSelected(true);
 				isBlack.setSelected(false);
 				isWhite.setSelected(false);
 				gameBoard.setWhiteTeam();
