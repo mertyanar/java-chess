@@ -17,6 +17,7 @@ import edu.beykent.chessproject.ui.components.NewGameWindow;
 public class UiMain extends JFrame {
 	Game game;
 	NewGameWindow ngw;
+	GameScreen gs;
 	
 	private void loadPieceImages() {
 		String pieceSpritesFolder = "/sprites/pieceSprites/";
@@ -52,7 +53,7 @@ public class UiMain extends JFrame {
 			loadPieceImages();
 			
 			game.createEmptyBoard();
-			GameScreen gs = new GameScreen(game, this::onNewGame);
+			gs = new GameScreen(game, this::onNewGame);
 			//screen.pack();
 			
 			ngw = new NewGameWindow(game,gs.getBoard());
@@ -69,6 +70,7 @@ public class UiMain extends JFrame {
 	
 	public void onNewGame() {
 		System.out.print("OnNewGame");
+		gs.getBoard().stopGame();
 		ngw.setVisible(true);
 	}
 }

@@ -71,6 +71,17 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		});
 	}
 	
+	public void refresh() {
+		if (!isGamePlaying) {
+			return;
+		}
+		this.repaint();
+	}
+	
+	public void stopGame() {
+		isGamePlaying = false;
+	}
+	
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		
@@ -197,7 +208,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 			}
 		}
 		
-		repaint();
+		refresh();
 	}
 	public void handleRightClick() {
 	System.out.println("RightClick");	
@@ -212,12 +223,12 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	@Override
 	public void onGameStart(String boardFen) {
 		isGamePlaying = true;
-		repaint();
+		refresh();
 	}
 
 	@Override
 	public String onPromotion() {
-		repaint();
+		refresh();
 		String[] buttons = {"Queen", "Rook", "Bishop", "Knight"};
 		int choice = JOptionPane.showOptionDialog(null, "Select a piece to promote", "Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, buttons, null);
 		switch(choice) {

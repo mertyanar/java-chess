@@ -74,7 +74,7 @@ public class GameScreen extends JPanel {
 				if (!gameBoard.isMultiplayer()) {
 					game.undoMove();
 				}
-				gameBoard.repaint();
+				gameBoard.refresh();
 			}
 		});
 		
@@ -87,7 +87,7 @@ public class GameScreen extends JPanel {
 				if (!gameBoard.isMultiplayer()) {
 					game.redoMove();
 				}
-				gameBoard.repaint();
+				gameBoard.refresh();
 			}
 		});
 	}
