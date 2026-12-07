@@ -160,17 +160,17 @@ public class NewGameWindow extends JPanel {
 	}
 	
 	public void submit() {
-		game.createBoardFromFen(fenStringInput.getText());
 		this.setVisible(false);
+		gameBoard.setMultiplayer(isGameMultiplayer);
 		if (isGameWhite) {
 			gameBoard.setWhiteTeam();
 		}
 		else {
 			gameBoard.setBlackTeam();
 		}
-		gameBoard.setMultiplayer(isGameMultiplayer);
-		se.setWhite(!isGameWhite);
 		se.setElo(elo);
 		se.setGameLocal(isGameMultiplayer);
+		se.setWhite(!isGameWhite);
+		game.createBoardFromFen(fenStringInput.getText());
 	}
 }
