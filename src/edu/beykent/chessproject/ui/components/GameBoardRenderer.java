@@ -239,7 +239,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		case 2:
 			return "B";
 		case 3:
-			return "K";
+			return "N";
 		}
 		return "Q";
 	}
