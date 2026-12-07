@@ -297,7 +297,7 @@ public class Game {
 	public String getMoveHistoryAsUci() {
 		String moveHistoryString = "";
 		for (Move i: moveHistory) {
-			if (i == moveHistory.getFirst() && i.getMoveType() == Move.MoveType.EnPassant) {
+			if (i == moveHistory.getFirst() && i.getPieceMoved() == null) {
 				continue;
 			}
 			moveHistoryString += i + " ";
@@ -314,7 +314,7 @@ public class Game {
 				moveHistoryString += ((turnNum / 2) + 1 ) + ". ";
 			}
 			turnNum++;
-			if (i == moveHistory.getFirst() && i.getMoveType() == Move.MoveType.EnPassant) {
+			if (i == moveHistory.getFirst() &&  i.getPieceMoved() == null) {
 				turnNum--;
 				continue;
 			}
@@ -328,7 +328,7 @@ public class Game {
 			return;
 		}
 		Move lastMove = moveHistory.getLast();
-		if (lastMove == moveHistory.getFirst() && lastMove.getMoveType() == Move.MoveType.EnPassant) {
+		if (lastMove == moveHistory.getFirst() && lastMove.getPieceMoved() == null) {
 			return;
 		}
 		moveHistory.removeLast();
@@ -516,7 +516,7 @@ public class Game {
 		int inputToColumn = (int)(input.charAt(2)) - (int)'a';
 		int inputToRow = 8 - ((int)(input.charAt(3)) - (int)'0');
 		if (input.length() > 4) {
-			String promotedTo = String.valueOf(input.charAt(5));
+			String promotedTo = String.valueOf(input.charAt(4));
 			playMove(inputFromRow, inputFromColumn, inputToRow, inputToColumn,promotedTo);
 		}
 		else {
@@ -1110,7 +1110,6 @@ public class Game {
 			break;
 		}
 		
-		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo,move.getIsWhite());
 		isWhitesTurn = !isWhitesTurn;
 		
 		if(move.getIsWhite()) {
@@ -1134,6 +1133,8 @@ public class Game {
 		if (gameState.equals("WW") || gameState.equals("BW")) {
 			move.setMoveMate(true);
 		}
+		
+		onPieceMovedEvent(positionToUci(move.getFromRow(),move.getFromColumn()),positionToUci(move.getToRow(),move.getToColumn()),promatedTo,move.getIsWhite());
 		
 	}
 

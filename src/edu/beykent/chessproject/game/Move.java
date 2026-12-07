@@ -132,6 +132,9 @@ public class Move {
 		uciRep += (8 - fromRow);
 		uciRep += ((char)((int)'a' + toColumn));
 		uciRep += (8 - toRow);
+		if (promotion != null) {
+			uciRep += promotion.toLowerCase();
+		}
 		return uciRep;
 	}
 	
