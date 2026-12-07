@@ -169,7 +169,7 @@ public class NewGameWindow extends JPanel {
 			gameBoard.setBlackTeam();
 		}
 		gameBoard.setMultiplayer(isGameMultiplayer);
-		se.setWhite(isGameWhite);
+		se.setWhite(!isGameWhite);
 		se.setElo(elo);
 		se.setGameLocal(isGameMultiplayer);
 	}
