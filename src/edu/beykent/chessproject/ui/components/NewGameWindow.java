@@ -18,11 +18,19 @@ import javax.swing.JRadioButton;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.border.BevelBorder;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 
 public class NewGameWindow extends JPanel {
+	private final int MIN_ELO = 1320;
+	private final int MAX_ELO = 3190;
+	
 	private Game game;
+	private GameBoardRenderer gameBoard;
+	private StockfishEngine se;
 	
 	private JTextField fenStringInput;
 	private JButton confirmButton;
@@ -30,11 +38,20 @@ public class NewGameWindow extends JPanel {
 	private JTextField difficultyTextInput;
 	private JRadioButton isWhite,isBlack,isMultiplayer;
 	
-	public NewGameWindow(Game game, GameBoardRenderer gameBoard) {
+	private int elo;
+	private boolean isGameWhite;
+	private boolean isGameMultiplayer;
+	
+	public NewGameWindow(Game game, GameBoardRenderer gameBoard, StockfishEngine se) {
 		this.game = game;
+		this.gameBoard = gameBoard;
+		this.se = se;
 		this.setBackground(Color.LIGHT_GRAY);
 		this.setBorder(BorderFactory.createBevelBorder(BevelBorder.LOWERED));
 		this.setLayout(new BorderLayout());
+		
+		this.isGameMultiplayer = true;
+		this.isGameWhite = true;
 		
 		JLabel textLabel = new JLabel("New Game Window");
 		fenStringInput = new JTextField();
@@ -45,13 +62,26 @@ public class NewGameWindow extends JPanel {
 		isBlack = new JRadioButton("Team: Black");
 		isMultiplayer = new JRadioButton("Local Game");
 		
-		fenStringInput.setFocusable(false);
+		fenStringInput.setFocusable(true);
 		difficultySlider.setFocusable(false);
 		difficultyTextInput.setFocusable(false);
 		confirmButton.setFocusable(false);
 		isWhite.setFocusable(false);
 		isBlack.setFocusable(false);
 		isMultiplayer.setFocusable(false);
+
+		elo = difficultySlider.getValue() * (MAX_ELO - MIN_ELO) / 100 + MIN_ELO;
+		difficultyTextInput.setText(String.valueOf(elo));
+		difficultySlider.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				JSlider source = (JSlider) e.getSource();
+				if (!source.getValueIsAdjusting()) {
+					elo = source.getValue() * (MAX_ELO - MIN_ELO) / 100 + MIN_ELO;
+					difficultyTextInput.setText(String.valueOf(elo));
+				}
+			}
+		});
 		
 		confirmButton.addActionListener(new ActionListener() {
 			@Override
@@ -66,8 +96,8 @@ public class NewGameWindow extends JPanel {
 				isWhite.setSelected(true);
 				isBlack.setSelected(false);
 				isMultiplayer.setSelected(false);
-				gameBoard.setWhiteTeam();
-				gameBoard.setMultiplayer(false);
+				isGameWhite = true;
+				isGameMultiplayer = false;
 			}
 		});
 		isBlack.addActionListener(new ActionListener() {
@@ -76,8 +106,8 @@ public class NewGameWindow extends JPanel {
 				isBlack.setSelected(true);
 				isWhite.setSelected(false);
 				isMultiplayer.setSelected(false);
-				gameBoard.setBlackTeam();
-				gameBoard.setMultiplayer(false);
+				isGameWhite = false;
+				isGameMultiplayer = false;
 			}
 		});
 		isMultiplayer.addActionListener(new ActionListener() {
@@ -86,8 +116,8 @@ public class NewGameWindow extends JPanel {
 				isMultiplayer.setSelected(true);
 				isBlack.setSelected(false);
 				isWhite.setSelected(false);
-				gameBoard.setWhiteTeam();
-				gameBoard.setMultiplayer(true);
+				isGameWhite = true;
+				isGameMultiplayer = true;
 			}
 		});
 		isMultiplayer.setSelected(true);
@@ -132,5 +162,15 @@ public class NewGameWindow extends JPanel {
 	public void submit() {
 		game.createBoardFromFen(fenStringInput.getText());
 		this.setVisible(false);
+		if (isGameWhite) {
+			gameBoard.setWhiteTeam();
+		}
+		else {
+			gameBoard.setBlackTeam();
+		}
+		gameBoard.setMultiplayer(isGameMultiplayer);
+		se.setWhite(isGameWhite);
+		se.setElo(elo);
+		se.setGameLocal(isGameMultiplayer);
 	}
 }

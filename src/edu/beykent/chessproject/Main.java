@@ -1,13 +1,15 @@
 package edu.beykent.chessproject;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.ui.UiMain;
 
 public class Main {
 
 	public static void main(String[] args) {
 		Game game = new Game();
-		UiMain ui = new UiMain(game);
+		StockfishEngine se = new StockfishEngine(game);
+		UiMain ui = new UiMain(game,se);
 	}
 
 }

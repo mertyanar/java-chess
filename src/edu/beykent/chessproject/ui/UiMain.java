@@ -12,6 +12,7 @@ import javax.swing.OverlayLayout;
 import javax.swing.SwingUtilities;
 
 import edu.beykent.chessproject.game.*;
+import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.ui.components.NewGameWindow;
 
 public class UiMain extends JFrame {
@@ -39,7 +40,7 @@ public class UiMain extends JFrame {
 		game.setBlackKingSprite(UiUtils.loadImage(pieceSpritesFolder + "blackking.png"));
 	}
 	
-	public UiMain(Game game){
+	public UiMain(Game game, StockfishEngine se){
 		SwingUtilities.invokeLater(() -> {
 			setTitle("Chess");
 			setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -56,7 +57,7 @@ public class UiMain extends JFrame {
 			gs = new GameScreen(game, this::onNewGame);
 			//screen.pack();
 			
-			ngw = new NewGameWindow(game,gs.getBoard());
+			ngw = new NewGameWindow(game,gs.getBoard(),se);
 			ngw.setPreferredSize(new Dimension(600,400));
 			ngw.setMaximumSize(new Dimension(600,400));
 			
