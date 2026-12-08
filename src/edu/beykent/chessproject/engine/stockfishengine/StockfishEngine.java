@@ -1,8 +1,9 @@
-package edu.beykent.chessproject.stockfishengine;
+package edu.beykent.chessproject.engine.stockfishengine;
 
+import edu.beykent.chessproject.engine.EngineMethods;
 import edu.beykent.chessproject.game.*;
 
-public class StockfishEngine implements GameEventListener{
+public class StockfishEngine implements EngineMethods, GameEventListener{
 
 	private Game game;
 	private int elo;
@@ -78,20 +79,19 @@ public class StockfishEngine implements GameEventListener{
 		
 	}
 
-	public boolean isWhite() {
+	public boolean getIsWhite() {
 		return isWhite;
 	}
 
-	public void setWhite(boolean isWhite) {
+	public void setIsWhite(boolean isWhite) {
 		this.isWhite = isWhite;
 	}
 
-	public boolean isGameLocal() {
+	public boolean getGameLocal() {
 		return isGameLocal;
 	}
 
 	public void setGameLocal(boolean isGameLocal) {
 		this.isGameLocal = isGameLocal;
 	}
-
 }

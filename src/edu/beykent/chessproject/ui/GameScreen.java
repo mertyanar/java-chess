@@ -10,8 +10,8 @@ import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
+import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.game.Game;
-import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.ui.components.*;
 
 public class GameScreen extends JPanel{

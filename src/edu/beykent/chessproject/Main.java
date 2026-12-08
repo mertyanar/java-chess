@@ -1,7 +1,7 @@
 package edu.beykent.chessproject;
 
+import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.game.Game;
-import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.ui.UiMain;
 
 public class Main {

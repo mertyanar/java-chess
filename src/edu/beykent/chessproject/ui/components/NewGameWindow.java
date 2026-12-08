@@ -21,8 +21,8 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.game.Game;
-import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 
 public class NewGameWindow extends JPanel {
 	private final int MIN_ELO = 1320;
@@ -170,7 +170,7 @@ public class NewGameWindow extends JPanel {
 		}
 		se.setElo(elo);
 		se.setGameLocal(isGameMultiplayer);
-		se.setWhite(!isGameWhite);
+		se.setIsWhite(!isGameWhite);
 		game.createBoardFromFen(fenStringInput.getText());
 	}
 }

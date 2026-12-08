@@ -8,9 +8,9 @@ import java.awt.Graphics;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
+import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
-import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 
 public class EvalBar extends JProgressBar implements GameEventListener{
 	private double evalValue;
