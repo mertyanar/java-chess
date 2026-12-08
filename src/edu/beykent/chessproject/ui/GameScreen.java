@@ -11,19 +11,20 @@ import java.awt.event.ActionListener;
 import javax.swing.*;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.ui.components.*;
 
-public class GameScreen extends JPanel {
+public class GameScreen extends JPanel{
 	JPanel optionsBar;
 	GameBoardRenderer gameBoard;
 	GameHistoryText ght;
 	EvalBar evalBar;
 	
-	public GameScreen(Game game, Runnable onNewGame) {
+	public GameScreen(Game game, Runnable onNewGame, StockfishEngine se) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
-		evalBar = new EvalBar();
+		evalBar = new EvalBar(game, se);
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
 		

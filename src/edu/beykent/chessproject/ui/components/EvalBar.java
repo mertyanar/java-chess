@@ -8,12 +8,23 @@ import java.awt.Graphics;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
-public class EvalBar extends JProgressBar {
+import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.game.GameEventListener;
+import edu.beykent.chessproject.stockfishengine.StockfishEngine;
+
+public class EvalBar extends JProgressBar implements GameEventListener{
 	private double evalValue;
+	private Game game;
+	private StockfishEngine se;
 	
-	public EvalBar() {
+	public EvalBar(Game game, StockfishEngine se) {
 		//setDarkColor(new Color(25,25,112));
 		//setLightColor(new Color(224,255,255));
+		this.game = game;
+		this.se = se;
+		
+		game.addGameEventListener(this);
+		refresh();
 		
 		setDarkColor(Color.DARK_GRAY);
 		setLightColor(Color.GRAY);
@@ -48,17 +59,69 @@ public class EvalBar extends JProgressBar {
 	
 	public void paintComponent(Graphics g) {
 		int fontSize = 24;
-		this.setValue(evalToPercent(this.getEvalValue())); 
 		
 		super.paintComponent(g);
 		String text = String.valueOf(Math.abs(this.getEvalValue()));
-		Font textFont = new Font(Font.SERIF, Font.PLAIN, fontSize);
+		Font textFont = new Font(Font.SERIF, Font.BOLD, fontSize);
 		g.setFont(textFont);
-		g.setColor(Color.BLACK);
+		g.setColor(Color.WHITE);
 		
 		FontMetrics metrics = g.getFontMetrics();
 		int x = (this.getWidth() - metrics.stringWidth(text)) / 2;
 		int y = (this.getHeight() - metrics.getDescent() - 10);
 		g.drawString(text, x, y);
+	}
+
+	public void refresh() {
+		setEvalValue(se.getEval());
+		repaint();
+	}
+	
+	@Override
+	public void onPieceTaken(String takenOn) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onGameStart(String boardFen) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public String onPromotion() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void onGameOver(String gameState) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onUnderCheck(String team) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
+		refresh();
+		
+	}
+
+	@Override
+	public void onUndoMove(String undoneMove, String lastMove) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRedoMove(String moveRedone) {
+		// TODO Auto-generated method stub
+		
 	}
 }

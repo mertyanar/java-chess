@@ -570,7 +570,7 @@ public class Game {
 			return;
 		}
 		
-		String[] parts = fen.trim().split("\\s+");
+		String[] parts = fen.trim().split(" ");
 		if (parts.length < 2) {
 			createDefaultBoard();
 			return;

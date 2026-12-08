@@ -54,7 +54,7 @@ public class UiMain extends JFrame {
 			loadPieceImages();
 			
 			game.createEmptyBoard();
-			gs = new GameScreen(game, this::onNewGame);
+			gs = new GameScreen(game, this::onNewGame, se);
 			//screen.pack();
 			
 			ngw = new NewGameWindow(game,gs.getBoard(),se);
