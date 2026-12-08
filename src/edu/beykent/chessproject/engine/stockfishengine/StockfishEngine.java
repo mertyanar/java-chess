@@ -1,9 +1,9 @@
 package edu.beykent.chessproject.engine.stockfishengine;
 
-import edu.beykent.chessproject.engine.EngineMethods;
+import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.*;
 
-public class StockfishEngine implements EngineMethods, GameEventListener{
+public class StockfishEngine implements Engine, GameEventListener{
 
 	private Game game;
 	private int elo;

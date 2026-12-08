@@ -10,9 +10,10 @@ public class Main {
 	public static void main(String[] args) {
 		Game game = new Game();
 		//W.I.P uncomment to test
-		//CanavarEngine ce = new CanavarEngine(game);
+		CanavarEngine ce = new CanavarEngine(game);
 		StockfishEngine se = new StockfishEngine(game);
-		UiMain ui = new UiMain(game,se);
+		// Pass the engine you wanna use to ui
+		UiMain ui = new UiMain(game,ce);
 	}
 
 }

@@ -8,20 +8,20 @@ import java.awt.Graphics;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
-import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
+import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
 
 public class EvalBar extends JProgressBar implements GameEventListener{
 	private double evalValue;
 	private Game game;
-	private StockfishEngine se;
+	private Engine engine;
 	
-	public EvalBar(Game game, StockfishEngine se) {
+	public EvalBar(Game game, Engine engine) {
 		//setDarkColor(new Color(25,25,112));
 		//setLightColor(new Color(224,255,255));
 		this.game = game;
-		this.se = se;
+		this.engine = engine;
 		
 		game.addGameEventListener(this);
 		refresh();
@@ -73,7 +73,7 @@ public class EvalBar extends JProgressBar implements GameEventListener{
 	}
 
 	public void refresh() {
-		setEvalValue(se.getEval());
+		setEvalValue(engine.getEval());
 		repaint();
 	}
 	

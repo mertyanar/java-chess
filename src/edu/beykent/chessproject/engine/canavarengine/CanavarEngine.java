@@ -2,17 +2,18 @@ package edu.beykent.chessproject.engine.canavarengine;
 
 import java.util.ArrayList;
 
-import edu.beykent.chessproject.engine.EngineMethods;
+import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
 
-public class CanavarEngine implements EngineMethods, GameEventListener {
+public class CanavarEngine implements Engine, GameEventListener {
 	Game game;
 	Game simulatedGame;
 	ArrayList<Move> validMoveList;
 	
 	boolean isGamePlaying = false;
-	boolean isWhite = true;
+	boolean isGameLocal = true;
+	boolean isWhite = false;
 
 	public boolean getWhite() {
 		return isWhite;
@@ -30,7 +31,7 @@ public class CanavarEngine implements EngineMethods, GameEventListener {
 		simulatedGame = new Game();
 	}
 	
-	ArrayList<Move> getValidMoves() {
+	ArrayList<Move> getValidMoves(Game game) {
 		if (!isGamePlaying) {
 			return null;
 		}
@@ -66,7 +67,7 @@ public class CanavarEngine implements EngineMethods, GameEventListener {
 		if (!isGamePlaying) {
 			return;
 		}
-		ArrayList<Move> moves = getValidMoves();
+		ArrayList<Move> moves = getValidMoves(game);
 		if (moves.isEmpty()) {
 			return;
 		}
@@ -79,8 +80,6 @@ public class CanavarEngine implements EngineMethods, GameEventListener {
 			return;
 		}
 	}
-	
-	
 	
 	@Override
 	public void setElo(int elo) {
@@ -102,26 +101,25 @@ public class CanavarEngine implements EngineMethods, GameEventListener {
 
 	@Override
 	public void setGameLocal(boolean isLocal) {
-		// TODO Auto-generated method stub
+		this.isGameLocal = isLocal;
 
 	}
 
 	@Override
 	public boolean getGameLocal() {
-		// TODO Auto-generated method stub
-		return false;
+		return isGameLocal;
 	}
 
 	@Override
 	public void setIsWhite(boolean isWhite) {
-		// TODO Auto-generated method stub
+		this.isWhite = isWhite;
 
 	}
 
 	@Override
 	public boolean getIsWhite() {
 		// TODO Auto-generated method stub
-		return false;
+		return isWhite;
 	}
 
 	@Override
@@ -133,8 +131,17 @@ public class CanavarEngine implements EngineMethods, GameEventListener {
 	@Override
 	public void onGameStart(String boardFen) {
 		//simulatedGame.createBoardFromFen(boardFen);
+		if (isGameLocal) {
+			return;
+		}
 		isGamePlaying = true;
-		playMove();
+		if (isWhite) {
+			playMove();
+		}
+	}
+
+	public boolean isGameLocal() {
+		return isGameLocal;
 	}
 
 	@Override

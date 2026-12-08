@@ -1,6 +1,6 @@
 package edu.beykent.chessproject.engine;
 
-public interface EngineMethods {
+public interface Engine {
 	boolean isGameLocal = false;
 	boolean isWhite = false;
 	public void setElo(int elo);

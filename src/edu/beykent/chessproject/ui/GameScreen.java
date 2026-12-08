@@ -10,6 +10,7 @@ import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
+import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.ui.components.*;
@@ -20,11 +21,11 @@ public class GameScreen extends JPanel{
 	GameHistoryText ght;
 	EvalBar evalBar;
 	
-	public GameScreen(Game game, Runnable onNewGame, StockfishEngine se) {
+	public GameScreen(Game game, Runnable onNewGame, Engine engine) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
-		evalBar = new EvalBar(game, se);
+		evalBar = new EvalBar(game, engine);
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
 		

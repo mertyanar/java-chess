@@ -21,7 +21,7 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import edu.beykent.chessproject.engine.stockfishengine.StockfishEngine;
+import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.Game;
 
 public class NewGameWindow extends JPanel {
@@ -30,7 +30,7 @@ public class NewGameWindow extends JPanel {
 	
 	private Game game;
 	private GameBoardRenderer gameBoard;
-	private StockfishEngine se;
+	private Engine engine;
 	
 	private JTextField fenStringInput;
 	private JButton confirmButton;
@@ -42,10 +42,10 @@ public class NewGameWindow extends JPanel {
 	private boolean isGameWhite;
 	private boolean isGameMultiplayer;
 	
-	public NewGameWindow(Game game, GameBoardRenderer gameBoard, StockfishEngine se) {
+	public NewGameWindow(Game game, GameBoardRenderer gameBoard, Engine engine) {
 		this.game = game;
 		this.gameBoard = gameBoard;
-		this.se = se;
+		this.engine = engine;
 		this.setBackground(Color.LIGHT_GRAY);
 		this.setBorder(BorderFactory.createBevelBorder(BevelBorder.LOWERED));
 		this.setLayout(new BorderLayout());
@@ -168,9 +168,9 @@ public class NewGameWindow extends JPanel {
 		else {
 			gameBoard.setBlackTeam();
 		}
-		se.setElo(elo);
-		se.setGameLocal(isGameMultiplayer);
-		se.setIsWhite(!isGameWhite);
+		engine.setElo(elo);
+		engine.setGameLocal(isGameMultiplayer);
+		engine.setIsWhite(!isGameWhite);
 		game.createBoardFromFen(fenStringInput.getText());
 	}
 }
