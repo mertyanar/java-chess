@@ -703,7 +703,7 @@ public class Game {
 		return false;
 	}
 	
-	String evaluateGameState() {
+	public String evaluateGameState() {
 		String gameState = "";
 		Boolean isInCheck;
 		Boolean canMove;

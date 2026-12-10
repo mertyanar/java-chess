@@ -51,8 +51,8 @@ public class CanavarEngine implements Engine, GameEventListener {
 							if ((piece.equals("P") && toRow == 0) || (piece.equals("p") && toRow == 7)) {
 								promotion = "Q";
 							}
-							
-							Move validMove = new Move(from,to,promotion);
+							boolean isWhite = game.getIsPieceWhite(from);
+							Move validMove = new Move(from,to,promotion,isWhite);
 							validMoveList.add(validMove);
 						}
 					}
@@ -102,6 +102,12 @@ public class CanavarEngine implements Engine, GameEventListener {
 		for (Move move: moves) {
 			simulatedGame.playMove(move.toString());
 			move.setEval(eval(simulatedGame));
+			if(simulatedGame.evaluateGameState().equals("WW")) {
+				move.setEval(Integer.MAX_VALUE);
+			}
+			else if(simulatedGame.evaluateGameState().equals("BW")) {
+				move.setEval(Integer.MIN_VALUE);
+			}
 			simulatedGame.undoMove();
 		}
 	}
