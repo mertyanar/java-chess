@@ -9,12 +9,13 @@ import edu.beykent.chessproject.game.GameEventListener;
 public class CanavarEngine implements Engine, GameEventListener {
 	Game game;
 	Game simulatedGame;
-	ArrayList<Move> validMoveList;
+	
+	int currentEval = 0;
 	
 	boolean isGamePlaying = false;
 	boolean isGameLocal = true;
 	boolean isWhite = false;
-
+	
 	public boolean getWhite() {
 		return isWhite;
 	}
@@ -27,7 +28,6 @@ public class CanavarEngine implements Engine, GameEventListener {
 		this.game = game;
 		game.addGameEventListener(this);
 		
-		validMoveList = new ArrayList<Move>();
 		simulatedGame = new Game();
 	}
 	
@@ -35,7 +35,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 		if (!isGamePlaying) {
 			return null;
 		}
-		validMoveList.clear();
+		ArrayList<Move> validMoveList = new ArrayList<Move>();
 		for (int fromRow = 0; fromRow < 8; fromRow++) {
 			for (int fromColumn = 0; fromColumn < 8; fromColumn++) {
 				String from = game.positionToUci(fromRow, fromColumn);
@@ -48,7 +48,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 						String to = game.positionToUci(toRow, toColumn);
 						if(game.isMoveValid(from + to)) {
 							String promotion = "";
-							if ((piece.equals("P") && toRow == 7) || (piece.equals("p") && toRow == 0)) {
+							if ((piece.equals("P") && toRow == 0) || (piece.equals("p") && toRow == 7)) {
 								promotion = "Q";
 							}
 							
@@ -71,14 +71,104 @@ public class CanavarEngine implements Engine, GameEventListener {
 		if (moves.isEmpty()) {
 			return;
 		}
-		int randomMoveIndex = (int)(Math.random() * moves.size());
-		game.playMove(moves.get(randomMoveIndex).toString());
+		
+		evalMoves(moves);
+		
+		Move bestMove = moves.get(0);
+		for (Move move: moves) {
+			if (isWhite) {
+				if(move.eval >= bestMove.eval) {
+					bestMove = move;
+				}
+			}
+			else {
+				if(move.eval <= bestMove.eval) {
+					bestMove = move;
+				}
+			}
+		}
+		currentEval = bestMove.getEval();
+		game.playMove(bestMove.toString());
 	}
 	
-	void eval() {
+	void evalMoves(ArrayList<Move> moves) {
 		if (!isGamePlaying) {
 			return;
 		}
+		simulatedGame.createBoardFromFen(game.getBoardAsFen());
+		if (moves.isEmpty()) {
+			return;
+		}
+		for (Move move: moves) {
+			simulatedGame.playMove(move.toString());
+			move.setEval(eval(simulatedGame));
+			simulatedGame.undoMove();
+		}
+	}
+	
+	int eval(Game game) {
+		int eval = 0;
+		boolean isEndGame = endgameCheck(game);
+		if (!isGamePlaying) {
+			return 0;
+		}
+		for (int r = 0; r < 8; r++) {
+			for (int c = 0; c < 8; c++) {
+				eval += PieceSquareTables.getPieceValue(game, r, c, isEndGame);
+			}
+		}
+		
+		System.out.print(eval);
+		return eval;
+	}
+	
+	boolean endgameCheck(Game game) {
+		boolean whiteHasQueen = false;
+		boolean blackHasQueen = false;
+		int whitePieceCount = 0;
+		int blackPieceCount = 0;
+		int whiteMinorPieceCount = 0;
+		int blackMinorPieceCount = 0;
+		for (int r = 0; r < 8; r++) {
+			for (int c = 0; c < 8; c++) {
+				String piece = game.getPiece(game.positionToUci(r, c));
+				if(piece == null) {
+					continue;
+				}
+				if(piece.isEmpty()) {
+					continue;
+				}
+				if(Character.isUpperCase(piece.charAt(0))) {
+					if (piece.equalsIgnoreCase("Q") ) {
+						whiteHasQueen = true;
+					}
+					else if(piece.equalsIgnoreCase("N") || piece.equalsIgnoreCase("B")) {
+						whiteMinorPieceCount++;
+					}
+					whitePieceCount++;
+				}
+				else {
+					if (piece.equalsIgnoreCase("Q") ) {
+						blackHasQueen = true;
+					}
+					else if(piece.equalsIgnoreCase("N") || piece.equalsIgnoreCase("B")) {
+						blackMinorPieceCount++;
+					}
+					blackPieceCount++;
+				}
+			}
+		}
+		if (blackHasQueen) {
+			if (!(blackPieceCount < 4 && blackMinorPieceCount < 2)) {
+				return false;
+			}
+		}
+		if (whiteHasQueen) {
+			if (!(whitePieceCount < 4 && whiteMinorPieceCount < 2)) {
+				return false;
+			}
+		}
+		return true;
 	}
 	
 	@Override
@@ -96,7 +186,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 	@Override
 	public double getEval() {
 		// TODO Auto-generated method stub
-		return 0;
+		return currentEval / 100.0;
 	}
 
 	@Override

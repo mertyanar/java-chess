@@ -4,9 +4,9 @@ class Move{
 	String from;
 	String to;
 	String promotedTo;
-	double eval;
+	int eval;
 	
-	public Move(String from, String to, String promotedTo, double eval) {
+	public Move(String from, String to, String promotedTo, int eval) {
 		this.from = from;
 		this.to = to;
 		this.promotedTo = promotedTo;
@@ -20,5 +20,13 @@ class Move{
 	@Override
 	public String toString() {
 		return from + to + promotedTo;
+	}
+	
+	public void setEval(int eval) {
+		this.eval = eval;
+	}
+	
+	public int getEval() {
+		return eval;
 	}
 }

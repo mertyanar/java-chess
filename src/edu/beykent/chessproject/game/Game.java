@@ -105,11 +105,18 @@ public class Game {
 	ArrayList<String> positionHistory;
 	
 	public Game() {
+		this("");
+	}
+	
+	public Game(String fen) {
 		moveHistory = new ArrayList<Move>();
 		redoHistory = new ArrayList<Move>();
 		gameEventListeners = new ArrayList<GameEventListener>();
 		positionHistory = new ArrayList<String>();
-		createEmptyBoard();
+		if(fen.isBlank()) {
+			createEmptyBoard();
+		}
+		createBoardFromFen(fen);
 	}
 
 	public String positionToUci(int row, int column) {
@@ -1231,7 +1238,7 @@ public class Game {
 		}
 	}
 
-	String getBoardAsFen() {
+	public String getBoardAsFen() {
 		String fen = "";
 		int spaceCounter = 0;
 		for (int r = 0; r < 8; r++) {
@@ -1251,6 +1258,12 @@ public class Game {
 				spaceCounter = 0;
 			}
 			fen += "/";
+		}
+		if (isWhitesTurn) {
+			fen += " w ";
+		}
+		else {
+			fen += " b ";
 		}
 		return fen;
 	}
