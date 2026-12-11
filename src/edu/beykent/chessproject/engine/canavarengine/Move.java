@@ -6,7 +6,6 @@ class Move{
 	String promotedTo;
 	int eval;
 	boolean isWhite;
-	Move bestContinuation;
 
 	public boolean isWhite() {
 		return isWhite;
@@ -15,26 +14,17 @@ class Move{
 	public void setWhite(boolean isWhite) {
 		this.isWhite = isWhite;
 	}
-	
-	public Move getBestContinuation() {
-		return bestContinuation;
-	}
 
-	public void setBestContinuation(Move bestContinuation) {
-		this.bestContinuation = bestContinuation;
-	}
-
-	public Move(String from, String to, String promotedTo, boolean isWhite, int eval, Move bestContinuation) {
+	public Move(String from, String to, String promotedTo, boolean isWhite, int eval) {
 		this.from = from;
 		this.to = to;
 		this.promotedTo = promotedTo;
 		this.isWhite = isWhite;
 		this.eval = eval;
-		this.bestContinuation = bestContinuation;
 	}
 	
 	public Move(String from, String to, String promotedTo, boolean isWhite) {
-		this(from,to,promotedTo,isWhite,0,null);
+		this(from,to,promotedTo,isWhite,0);
 	}
 	
 	public Move(String from, String to, String promotedTo) {

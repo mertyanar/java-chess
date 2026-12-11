@@ -68,7 +68,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 			return;
 		}
 		ArrayList<Move> moves = getValidMoves(game);
-		if (moves.isEmpty()) {
+		if (moves == null || moves.isEmpty()) {
 			return;
 		}
 		
@@ -77,12 +77,12 @@ public class CanavarEngine implements Engine, GameEventListener {
 		Move bestMove = moves.get(0);
 		for (Move move: moves) {
 			if (isWhite) {
-				if(move.eval >= bestMove.eval) {
+				if(move.eval > bestMove.eval) {
 					bestMove = move;
 				}
 			}
 			else {
-				if(move.eval <= bestMove.eval) {
+				if(move.eval < bestMove.eval) {
 					bestMove = move;
 				}
 			}
@@ -92,24 +92,82 @@ public class CanavarEngine implements Engine, GameEventListener {
 	}
 	
 	void evalMoves(ArrayList<Move> moves) {
-		if (!isGamePlaying) {
+		if (!isGamePlaying || moves == null || moves.isEmpty()) {
 			return;
 		}
 		simulatedGame.createBoardFromFen(game.getBoardAsFen());
-		if (moves.isEmpty()) {
-			return;
-		}
+		
+		int alpha = Integer.MIN_VALUE;
+		int beta = Integer.MAX_VALUE;
+		
 		for (Move move: moves) {
-			simulatedGame.playMove(move.toString());
-			move.setEval(eval(simulatedGame));
-			if(simulatedGame.evaluateGameState().equals("WW")) {
-				move.setEval(Integer.MAX_VALUE);
+			int eval = minimax(game,move,3,alpha,beta,!move.isWhite());
+			move.setEval(eval);
+			
+			if(move.isWhite()) {
+				alpha = Math.max(alpha, eval);
 			}
-			else if(simulatedGame.evaluateGameState().equals("BW")) {
-				move.setEval(Integer.MIN_VALUE);
+			else {
+				beta = Math.min(beta, eval);
 			}
-			simulatedGame.undoMove();
 		}
+	}
+	
+	//https://www.geeksforgeeks.org/dsa/minimax-algorithm-in-game-theory-set-4-alpha-beta-pruning/
+	// + Writing this at 00:13 too sleepy to check ngl 
+	int minimax(Game game, Move move, int depth, int alpha, int beta, boolean isMaximizingPlayer) {
+		simulatedGame.playMove(move.toString());
+		
+		String gameState = simulatedGame.evaluateGameState();
+		if (gameState.equals("WW")) {
+			simulatedGame.undoMove();
+			return Integer.MAX_VALUE - (10 - depth);
+		}
+		if (gameState.equals("BW")) {
+			simulatedGame.undoMove();
+			return Integer.MIN_VALUE + (10 - depth);
+		}
+		if(gameState.equals("D")) {
+			simulatedGame.undoMove();
+			return 0;
+		}
+		
+		if (depth == 0) {
+			int eval = eval(simulatedGame);
+			simulatedGame.undoMove();
+			return eval;
+		}
+		
+		ArrayList<Move> moves = getValidMoves(simulatedGame);
+		int bestValue;
+		if (isMaximizingPlayer) {
+			bestValue = Integer.MIN_VALUE;
+			for(Move m: moves) {
+				int value = minimax(game, m, depth - 1, alpha, beta, false);
+				if (value >= bestValue) {
+					bestValue = value;
+				}
+				alpha = Math.max(alpha, bestValue);
+				if (beta <= alpha) {
+					break;
+				}
+			}
+		}
+		else {
+			bestValue = Integer.MAX_VALUE;
+			for(Move m: moves) {
+				int value = minimax(game, m, depth - 1, alpha, beta, true);
+				if (value <= bestValue) {
+					bestValue = value;
+				}
+				beta = Math.min(beta, bestValue);
+				if (beta <= alpha) {
+					break;
+				}
+			}
+		}
+		simulatedGame.undoMove();
+		return bestValue;
 	}
 	
 	int eval(Game game) {
@@ -124,7 +182,6 @@ public class CanavarEngine implements Engine, GameEventListener {
 			}
 		}
 		
-		System.out.print(eval);
 		return eval;
 	}
 	

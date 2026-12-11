@@ -246,6 +246,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 
 	@Override
 	public void onGameOver(String gameState) {
+		refresh();
 		isGamePlaying = false;
 		
 	}
