@@ -16,11 +16,15 @@ import edu.beykent.chessproject.game.pieces.*;
 *  
 *  
 *  Event Handling:
-*  - Game event handling:
+*  - Game event handling can be handled by two methods
+*  1:
 *  - implement GameEventListener interface
 *  - add GameEventListener to game using addGameEventListener(GameEventListener listener)
+*  2:
+*  - using the GameEventAdapter 
+*  - addGameEventListener( new GameEventAdapter(){} )
 *  
-*  NOTE: Most events currently dont work and they are here as placeholder
+*  
 *  - Game events
 	void onPieceTaken(String takenOn);
 	void onGameStart();

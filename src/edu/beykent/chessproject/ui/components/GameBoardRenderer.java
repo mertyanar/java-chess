@@ -12,10 +12,11 @@ import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 
 import edu.beykent.chessproject.game.Game;
+import edu.beykent.chessproject.game.GameEventAdapter;
 import edu.beykent.chessproject.game.GameEventListener;
 import edu.beykent.chessproject.ui.UiUtils;
 
-public class GameBoardRenderer extends JPanel implements GameEventListener{
+public class GameBoardRenderer extends JPanel{
 	
 	boolean isGamePlaying;
 	boolean isPlayerWhite;
@@ -53,7 +54,24 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 		this.checkColor = Color.RED;
 
 		this.game = game;
-		game.addGameEventListener(this);
+		game.addGameEventListener(new GameEventAdapter() {
+			@Override
+			public void onGameStart(String boardFen) {
+				isGamePlaying = true;
+				refresh();
+			}
+
+			@Override
+			public String onPromotion() {
+				return promotion();
+			}
+
+			@Override
+			public void onGameOver(String gameState) {
+				refresh();
+				isGamePlaying = false;
+			}
+		});
 		selectedCell = "";
 		
 		circleTake = UiUtils.loadImage("/sprites/misc/circleTake.png"); 
@@ -76,6 +94,23 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 			return;
 		}
 		this.repaint();
+	}
+	
+	String promotion() {
+		refresh();
+		String[] buttons = {"Queen", "Rook", "Bishop", "Knight"};
+		int choice = JOptionPane.showOptionDialog(null, "Select a piece to promote", "Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, buttons, null);
+		switch(choice) {
+		case 0:
+			return "Q";
+		case 1:
+			return "R";
+		case 2:
+			return "B";
+		case 3:
+			return "N";
+		}
+		return "Q";
 	}
 	
 	public void stopGame() {
@@ -214,66 +249,7 @@ public class GameBoardRenderer extends JPanel implements GameEventListener{
 	System.out.println("RightClick");	
 	}
 
-	@Override
-	public void onPieceTaken(String takenOn) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onGameStart(String boardFen) {
-		isGamePlaying = true;
-		refresh();
-	}
-
-	@Override
-	public String onPromotion() {
-		refresh();
-		String[] buttons = {"Queen", "Rook", "Bishop", "Knight"};
-		int choice = JOptionPane.showOptionDialog(null, "Select a piece to promote", "Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, buttons, null);
-		switch(choice) {
-		case 0:
-			return "Q";
-		case 1:
-			return "R";
-		case 2:
-			return "B";
-		case 3:
-			return "N";
-		}
-		return "Q";
-	}
-
-	@Override
-	public void onGameOver(String gameState) {
-		refresh();
-		isGamePlaying = false;
-		
-	}
-
-	@Override
-	public void onUnderCheck(String team) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onUndoMove(String undoneMove, String lastMove) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onRedoMove(String moveRedone) {
-		// TODO Auto-generated method stub
-		
-	}
+	
 	
 	public void setWhiteTeam() {
 		isPlayerWhite = true;
