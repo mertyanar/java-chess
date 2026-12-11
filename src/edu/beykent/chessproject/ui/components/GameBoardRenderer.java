@@ -70,6 +70,17 @@ public class GameBoardRenderer extends JPanel{
 			public void onGameOver(String gameState) {
 				refresh();
 				isGamePlaying = false;
+				String gameOverString = "";
+				if(gameState.equals("WW")) {
+					gameOverString = "White won";
+				}
+				else if(gameState.equals("BW")) {
+					gameOverString = "White won";
+				}
+				else if(gameState.equals("D")) {
+					gameOverString = "Draw";
+				}
+				JOptionPane.showMessageDialog(null, gameOverString);
 			}
 		});
 		selectedCell = "";
