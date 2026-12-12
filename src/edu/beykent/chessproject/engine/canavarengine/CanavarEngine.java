@@ -328,7 +328,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 
 	@Override
 	public void onUndoMove(String undoneMove, String lastMove) {
-		// TODO Auto-generated method stub
+		isGamePlaying = true;
 		
 	}
 

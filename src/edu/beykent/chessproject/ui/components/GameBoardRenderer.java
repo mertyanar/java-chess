@@ -85,6 +85,11 @@ public class GameBoardRenderer extends JPanel{
 			}
 			
 			@Override
+			public void onUndoMove(String undoneMove, String lastMove) {
+				isGamePlaying = true;
+			}
+			
+			@Override
 			public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
 				refreshImmediatly();
 			}
