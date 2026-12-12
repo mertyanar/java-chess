@@ -76,7 +76,7 @@ public class GameBoardRenderer extends JPanel{
 					gameOverString = "White won";
 				}
 				else if(gameState.equals("BW")) {
-					gameOverString = "White won";
+					gameOverString = "Black won";
 				}
 				else if(gameState.equals("D")) {
 					gameOverString = "Draw";

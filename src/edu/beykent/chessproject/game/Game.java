@@ -153,8 +153,6 @@ public class Game {
 		return (int)uci.charAt(0) - (int)'a';
 	}
 	
-	
-	
 	public void addGameEventListener(GameEventListenerPriority priority,GameEventListener listener) {
 		if (priority == GameEventListenerPriority.HIGH_PRIORITY) {
 			if (!gameEventListenersHP.contains(listener)) {
