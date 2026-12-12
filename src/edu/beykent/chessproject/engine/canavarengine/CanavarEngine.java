@@ -1,10 +1,12 @@
 package edu.beykent.chessproject.engine.canavarengine;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
+import edu.beykent.chessproject.game.GameEventListenerPriority;
 
 public class CanavarEngine implements Engine, GameEventListener {
 	Game game;
@@ -68,6 +70,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 			return;
 		}
 		ArrayList<Move> moves = getValidMoves(game);
+		Collections.shuffle(moves);
 		if (moves == null || moves.isEmpty()) {
 			return;
 		}

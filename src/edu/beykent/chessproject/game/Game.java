@@ -23,6 +23,9 @@ import edu.beykent.chessproject.game.pieces.*;
 *  2:
 *  - using the GameEventAdapter 
 *  - addGameEventListener( new GameEventAdapter(){} )
+*  a priority could be passed to addGameEventListener
+*  - addGameEventListener(ListenerPriority, GameEventListener listener)
+*  Recommended Use: Low priority is for engines and high priority is for ui
 *  
 *  
 *  - Game events
@@ -90,7 +93,9 @@ import edu.beykent.chessproject.game.pieces.*;
 
 
 public class Game {
+	ArrayList<GameEventListener> gameEventListenersHP;
 	ArrayList<GameEventListener> gameEventListeners;
+	ArrayList<GameEventListener> gameEventListenersLP;
 	ArrayList<Move> moveHistory;
 	ArrayList<Move> redoHistory;
 	Piece[][] board;
@@ -115,7 +120,9 @@ public class Game {
 	public Game(String fen) {
 		moveHistory = new ArrayList<Move>();
 		redoHistory = new ArrayList<Move>();
+		gameEventListenersHP = new ArrayList<GameEventListener>();
 		gameEventListeners = new ArrayList<GameEventListener>();
+		gameEventListenersLP = new ArrayList<GameEventListener>();
 		positionHistory = new ArrayList<String>();
 		if(fen.isBlank()) {
 			createEmptyBoard();
@@ -148,10 +155,26 @@ public class Game {
 	
 	
 	
-	public void addGameEventListener(GameEventListener listener) {
-		if (!gameEventListeners.contains(listener)) {
-			gameEventListeners.add(listener);
+	public void addGameEventListener(GameEventListenerPriority priority,GameEventListener listener) {
+		if (priority == GameEventListenerPriority.HIGH_PRIORITY) {
+			if (!gameEventListenersHP.contains(listener)) {
+				gameEventListenersHP.add(listener);
+			}
 		}
+		else if (priority == GameEventListenerPriority.LOW_PRIORITY) {
+			if (!gameEventListenersLP.contains(listener)) {
+				gameEventListenersLP.add(listener);
+			}
+		}
+		else{
+			if (!gameEventListeners.contains(listener)) {
+				gameEventListeners.add(listener);
+			}
+		}
+	}
+	
+	public void addGameEventListener(GameEventListener listener) {
+		addGameEventListener(GameEventListenerPriority.DEFAULT_PRIORITY,listener);
 	}
 	
 	public Image getImageFromChar(char fenChar, boolean isWhite) {
@@ -1169,7 +1192,21 @@ public class Game {
 			return "";
 		}
 		String promoteToPiece = "";
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			String input = eventListener.onPromotion();
+			if(input == null || input.isBlank()) {
+				continue;
+			}
+			promoteToPiece = input;
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			String input = eventListener.onPromotion();
+			if(input == null || input.isBlank()) {
+				continue;
+			}
+			promoteToPiece = input;
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			String input = eventListener.onPromotion();
 			if(input == null || input.isBlank()) {
 				continue;
@@ -1183,7 +1220,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onGameOver(gameOverState);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onGameOver(gameOverState);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onGameOver(gameOverState);
 		}
 	}
@@ -1192,7 +1235,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onPieceTaken(takenAt);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onPieceTaken(takenAt);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onPieceTaken(takenAt);
 		}
 	}
@@ -1201,7 +1250,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onGameStart(boardFen);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onGameStart(boardFen);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onGameStart(boardFen);
 		}
 	}
@@ -1210,7 +1265,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onUnderCheck(team);;
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onUnderCheck(team);;
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onUnderCheck(team);;
 		}
 	}
@@ -1219,7 +1280,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onPieceMoved(from,to,promatedTo,isWhite);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onPieceMoved(from,to,promatedTo,isWhite);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onPieceMoved(from,to,promatedTo,isWhite);
 		}
 	}
@@ -1228,7 +1295,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onUndoMove(undoneMove, lastMove);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onUndoMove(undoneMove, lastMove);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onUndoMove(undoneMove, lastMove);
 		}
 	}
@@ -1237,7 +1310,13 @@ public class Game {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
+		for (GameEventListener eventListener: gameEventListenersHP) {
+			eventListener.onRedoMove(redoneMove);
+		}
 		for (GameEventListener eventListener: gameEventListeners) {
+			eventListener.onRedoMove(redoneMove);
+		}
+		for (GameEventListener eventListener: gameEventListenersLP) {
 			eventListener.onRedoMove(redoneMove);
 		}
 	}

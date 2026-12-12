@@ -14,6 +14,7 @@ import javax.swing.JOptionPane;
 import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventAdapter;
 import edu.beykent.chessproject.game.GameEventListener;
+import edu.beykent.chessproject.game.GameEventListenerPriority;
 import edu.beykent.chessproject.ui.UiUtils;
 
 public class GameBoardRenderer extends JPanel{
@@ -54,7 +55,7 @@ public class GameBoardRenderer extends JPanel{
 		this.checkColor = Color.RED;
 
 		this.game = game;
-		game.addGameEventListener(new GameEventAdapter() {
+		game.addGameEventListener(GameEventListenerPriority.HIGH_PRIORITY, new GameEventAdapter() {
 			@Override
 			public void onGameStart(String boardFen) {
 				isGamePlaying = true;
@@ -82,6 +83,11 @@ public class GameBoardRenderer extends JPanel{
 				}
 				JOptionPane.showMessageDialog(null, gameOverString);
 			}
+			
+			@Override
+			public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
+				refreshImmediatly();
+			}
 		});
 		selectedCell = "";
 		
@@ -105,6 +111,13 @@ public class GameBoardRenderer extends JPanel{
 			return;
 		}
 		this.repaint();
+	}
+	
+	public void refreshImmediatly() {
+		if (!isGamePlaying) {
+			return;
+		}
+		this.paintImmediately(0, 0, getWidth(), getHeight());;
 	}
 	
 	String promotion() {
@@ -257,11 +270,9 @@ public class GameBoardRenderer extends JPanel{
 		refresh();
 	}
 	public void handleRightClick() {
-	System.out.println("RightClick");	
+		System.out.println("RightClick");	
 	}
 
-	
-	
 	public void setWhiteTeam() {
 		isPlayerWhite = true;
 	}
