@@ -29,10 +29,13 @@ public class GameBoardRenderer extends JPanel{
 	int columnAmount = 8;
 	
 	String selectedCell;
+	String lastMoveFrom;
+	String lastMoveTo;
 	
 	Color darkColor;
 	Color lightColor;
 	Color highlightColor;
+	Color lastMoveHighlightColor;
 	Color checkColor;
 	
 	private int squareSize;
@@ -52,9 +55,13 @@ public class GameBoardRenderer extends JPanel{
 		this.darkColor = new Color(25,25,112);
 		this.lightColor = new Color(224,255,255);
 		this.highlightColor = new Color(65,105,225);
+		this.lastMoveHighlightColor = new Color(65,105,225);
 		this.checkColor = Color.RED;
 
 		this.game = game;
+		lastMoveFrom = "";
+		lastMoveTo = "";
+		selectedCell = "";
 		game.addGameEventListener(GameEventListenerPriority.HIGH_PRIORITY, new GameEventAdapter() {
 			@Override
 			public void onGameStart(String boardFen) {
@@ -87,14 +94,17 @@ public class GameBoardRenderer extends JPanel{
 			@Override
 			public void onUndoMove(String undoneMove, String lastMove) {
 				isGamePlaying = true;
+				lastMoveFrom = undoneMove;
+				lastMoveTo = lastMove;
 			}
 			
 			@Override
 			public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
+				lastMoveFrom = movedFrom;
+				lastMoveTo = movedTo;
 				refreshImmediatly();
 			}
 		});
-		selectedCell = "";
 		
 		circleTake = UiUtils.loadImage("/sprites/misc/circleTake.png"); 
 		circleValid = UiUtils.loadImage("/sprites/misc/validCircle.png");
@@ -191,9 +201,20 @@ public class GameBoardRenderer extends JPanel{
 		}
 		
 		//Highlight Selected Square
-		if (!selectedCell.isEmpty()) {
+		if (selectedCell != null || !selectedCell.isEmpty()) {
 			g2.setColor(highlightColor);
 			g2.fillRect(boardX + game.uciToColumn(selectedCell) * squareSize, boardY + game.uciToRow(selectedCell) * squareSize, squareSize, squareSize);
+		}
+		
+		//Last Move highlight
+		if (lastMoveFrom != null || !lastMoveFrom.isEmpty()) {
+			g2.setColor(highlightColor);
+			g2.fillRect(boardX + game.uciToColumn(lastMoveFrom) * squareSize, boardY + game.uciToRow(lastMoveFrom) * squareSize, squareSize, squareSize);
+		}
+		
+		if (lastMoveTo != null || !lastMoveTo.isEmpty()) {
+			g2.setColor(highlightColor);
+			g2.fillRect(boardX + game.uciToColumn(lastMoveTo) * squareSize, boardY + game.uciToRow(lastMoveTo) * squareSize, squareSize, squareSize);
 		}
 			
 		//Draw Pieces

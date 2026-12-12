@@ -146,10 +146,16 @@ public class Game {
 	}
 	
 	public int uciToRow(String uci) {
+		if(uci == null || uci.isBlank()) {
+			return -1;
+		}
 		return 8 - ((int)uci.charAt(1) - (int)'0');
 	}
 	
 	public int uciToColumn(String uci) {
+		if(uci == null || uci.isBlank()) {
+			return -1;
+		}
 		return (int)uci.charAt(0) - (int)'a';
 	}
 	

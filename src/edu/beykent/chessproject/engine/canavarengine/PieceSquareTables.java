@@ -90,8 +90,6 @@ public class PieceSquareTables {
 			{-50,-30,-30,-30,-30,-30,-30,-50}	
 	};
 	
-	
-	
 	public static int getPieceValue(Game game, int row, int column, boolean isEndGame) {
 		int pieceValue = 0;
 		int sign = 1;
