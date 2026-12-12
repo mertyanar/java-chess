@@ -55,7 +55,6 @@ public class GameBoardRenderer extends JPanel{
 		this.darkColor = new Color(25,25,112);
 		this.lightColor = new Color(224,255,255);
 		this.highlightColor = new Color(65,105,225);
-		this.lastMoveHighlightColor = new Color(65,105,225);
 		this.checkColor = Color.RED;
 
 		this.game = game;
@@ -174,15 +173,14 @@ public class GameBoardRenderer extends JPanel{
 		boolean color = false;
 		for (int row = 0; row < rowAmount; row++) {
 			for (int column = 0; column < columnAmount; column++) {
+				String cellPos = game.positionToUci(row, column);
 				if (color) {
-					g2.setColor(darkColor);
+					fillCell(g2,cellPos,darkColor);
 				}
 				else {
-					g2.setColor(lightColor);
-					
+					fillCell(g2,cellPos,lightColor);
 				}
 				color = !color;
-				g2.fillRect(boardX + column*squareSize, boardY + row*squareSize, squareSize , squareSize);
 			}
 			color = !color;
 		}
@@ -190,32 +188,20 @@ public class GameBoardRenderer extends JPanel{
 		//Highlight Check
 		if (game.isWhiteInCheck()) {
 			String whiteKingPos = game.getWhiteKingPosition();
-			g2.setColor(checkColor);
-			g2.fillRect(boardX + game.uciToColumn(whiteKingPos) * squareSize, boardY + game.uciToRow(whiteKingPos) * squareSize, squareSize, squareSize);
+			fillCell(g2,whiteKingPos,checkColor);
 		}
 		
 		if (game.isBlackInCheck()) {
 			String blackKingPos = game.getBlackKingPosition();
-			g2.setColor(checkColor);
-			g2.fillRect(boardX + game.uciToColumn(blackKingPos) * squareSize, boardY + game.uciToRow(blackKingPos) * squareSize, squareSize, squareSize);
+			fillCell(g2,blackKingPos,checkColor);
 		}
 		
 		//Highlight Selected Square
-		if (selectedCell != null || !selectedCell.isEmpty()) {
-			g2.setColor(highlightColor);
-			g2.fillRect(boardX + game.uciToColumn(selectedCell) * squareSize, boardY + game.uciToRow(selectedCell) * squareSize, squareSize, squareSize);
-		}
+		fillCell(g2,selectedCell,highlightColor);
 		
 		//Last Move highlight
-		if (lastMoveFrom != null || !lastMoveFrom.isEmpty()) {
-			g2.setColor(highlightColor);
-			g2.fillRect(boardX + game.uciToColumn(lastMoveFrom) * squareSize, boardY + game.uciToRow(lastMoveFrom) * squareSize, squareSize, squareSize);
-		}
-		
-		if (lastMoveTo != null || !lastMoveTo.isEmpty()) {
-			g2.setColor(highlightColor);
-			g2.fillRect(boardX + game.uciToColumn(lastMoveTo) * squareSize, boardY + game.uciToRow(lastMoveTo) * squareSize, squareSize, squareSize);
-		}
+		fillCell(g2,lastMoveFrom,highlightColor);
+		fillCell(g2,lastMoveTo,highlightColor);
 			
 		//Draw Pieces
 		for (int row = 0; row < 8; row++) {
@@ -247,6 +233,19 @@ public class GameBoardRenderer extends JPanel{
 				System.out.println("Valid square found at"+ " " + targetCell);
 			}
 		}
+	}
+	
+	private void fillCell(Graphics2D g2, String cell, Color color) {
+		if (cell == null || cell.isBlank()) {
+			return;
+		}
+		int row = game.uciToRow(cell);
+		int column = game.uciToColumn(cell);
+		if(row < 0 || row > 8 || column < 0 || column > 8) {
+			return;
+		}
+		g2.setColor(color);
+		g2.fillRect(boardX + column * squareSize, boardY + row * squareSize, squareSize, squareSize);
 	}
 	
 	private boolean isOwnPiece(String square) {
