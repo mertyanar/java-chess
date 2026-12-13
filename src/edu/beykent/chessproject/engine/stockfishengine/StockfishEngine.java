@@ -2,6 +2,8 @@ package edu.beykent.chessproject.engine.stockfishengine;
 
 import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.*;
+import java.io.*;  //for talking with exe files
+import javax.swing.SwingUtilities; //for solving pieces reload bug
 
 public class StockfishEngine implements Engine{
 
@@ -10,23 +12,60 @@ public class StockfishEngine implements Engine{
 	private boolean isWhite;
 	private boolean isGameLocal;
 	
+	//placeholer
+	private BufferedReader reader;
+	private OutputStreamWriter writer;
+	private boolean isgamePlaying = false;
+	
 	public StockfishEngine(Game game) {
 		this.game = game;
+		//placeholdr
+		
+		try {
+			Process p = new ProcessBuilder("engine/stockfish.exe").start();
+			reader = new BufferedReader(new InputStreamReader((p.getInputStream())));
+			writer = new OutputStreamWriter(p.getOutputStream());
+			send("uci");
+		}
+		catch (IOException e) {
+			e.printStackTrace();
+		}
+			
+		//placeholder
 		game.addGameEventListener(new GameEventAdapter() {
 			@Override
 			public void onGameStart(String fen) {
+				System.out.println("STARTED -> local: " + isGameLocal + " | engineIsWhite: " + isWhite);
+				isgamePlaying = false;
 				if (isGameLocal) {
 					return;
 				}
-				System.out.print("Stockfish is White: " + isWhite);
-				
+				isgamePlaying = true;
+				if (isWhite) {
+					playMove();
+				}
+			}
+
+			@Override
+			public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean movedIsWhite) {
+				if (isWhite != movedIsWhite) {
+					playMove();
+				}
+			}
+
+			@Override
+			public void onGameOver(String gameState) {
+				isgamePlaying = false;
 			}
 		});
+		
 	}
 	
 	public void setElo(int elo) {
 		System.out.println("Elo has been set to: " + elo);
 		this.elo = elo;
+		send("setoption name UCI_LimitStrength value true");
+		send("setoption name UCI_Elo value " + elo);
 	}
 	
 	public int getElo() {
@@ -51,5 +90,41 @@ public class StockfishEngine implements Engine{
 
 	public void setGameLocal(boolean isGameLocal) {
 		this.isGameLocal = isGameLocal;
+	}
+	
+	private void playMove() {
+		if (!isgamePlaying) {
+			return;
+		}
+		new Thread(() -> {
+			try {
+				String fen = game.getBoardAsFen().trim().replace("/ ", " ") + " KQkq - 0 1";
+				System.out.println("FEN: " + fen);
+				send("position fen " + fen);
+				send("go movetime 500");
+				String line;
+				while ((line = reader.readLine()) != null) {
+					if (line.startsWith("bestmove")) {
+						System.out.println("Stockfish played: " + line);
+						String move = line.split(" ")[1].substring(0, 4);
+						SwingUtilities.invokeLater(() -> game.playMove(move));
+						break;
+					}
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}).start();
+	}
+
+	private void send(String cmd) {
+		try {
+			if (writer != null) {
+				writer.write(cmd + "\n");
+				writer.flush();
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 }

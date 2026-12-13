@@ -128,9 +128,14 @@ public class NewGameWindow extends JPanel {
 		contentPanel.setLayout(new BoxLayout(contentPanel,BoxLayout.Y_AXIS));
 		contentPanel.add(Box.createHorizontalStrut(3));
 		
+		//placeholder
 		JPanel fenPanel = new JPanel(new BorderLayout());
 		fenPanel.add(new JLabel("Enter a valid FEN string (Leave it blank for default):"),BorderLayout.NORTH);
-		fenPanel.add(fenStringInput,BorderLayout.CENTER);
+		//fenPanel.add(new JLabel("Enter FEN: <pieces> <w|b> [KQkq] [-] [0] [1] (Leave blank for default):"), BorderLayout.NORTH);
+		fenPanel.add(fenStringInput, BorderLayout.CENTER);
+		//JLabel fenHint = new JLabel("Example: r1bqkbnr/pp1ppppp/2n5/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3");
+		//fenHint.setForeground(Color.DARK_GRAY);
+		//fenPanel.add(fenHint, BorderLayout.SOUTH);
 		fenPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, fenPanel.getPreferredSize().height));
 		contentPanel.add(fenPanel);
 		contentPanel.add(Box.createHorizontalStrut(3));
