@@ -12,6 +12,8 @@ public class CanavarEngine implements Engine, GameEventListener {
 	Game game;
 	Game simulatedGame;
 	
+	// Recommended depth is 3 more than that lags the app
+	int depth = 3;
 	int currentEval = 0;
 	
 	boolean isGamePlaying = false;
@@ -108,7 +110,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 		int beta = Integer.MAX_VALUE;
 		
 		for (Move move: moves) {
-			int eval = minimax(game,move,3,alpha,beta,!move.isWhite());
+			int eval = minimax(game,move,depth,alpha,beta,!move.isWhite());
 			move.setEval(eval);
 			
 			if(move.isWhite()) {
