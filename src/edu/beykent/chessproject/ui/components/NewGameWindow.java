@@ -48,6 +48,7 @@ public class NewGameWindow extends JPanel {
 		this.gameBoard = gameBoard;
 		this.evalBar = evalBar;
 		this.engines = engines;
+		this.selectedEngine = engines[0];
 		this.setBackground(Color.LIGHT_GRAY);
 		this.setBorder(BorderFactory.createBevelBorder(BevelBorder.LOWERED));
 		this.setLayout(new BorderLayout());
