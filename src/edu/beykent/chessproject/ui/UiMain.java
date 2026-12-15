@@ -18,6 +18,7 @@ import edu.beykent.chessproject.ui.components.NewGameWindow;
 public class UiMain extends JFrame {
 	Game game;
 	NewGameWindow ngw;
+	Engine selectedEngine;
 	GameScreen gs;
 	
 	private void loadPieceImages() {
@@ -40,7 +41,7 @@ public class UiMain extends JFrame {
 		game.setBlackKingSprite(UiUtils.loadImage(pieceSpritesFolder + "blackking.png"));
 	}
 	
-	public UiMain(Game game, Engine engine){
+	public UiMain(Game game, Engine[] engines){
 		SwingUtilities.invokeLater(() -> {
 			setTitle("Chess");
 			setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -54,10 +55,10 @@ public class UiMain extends JFrame {
 			loadPieceImages();
 			
 			game.createEmptyBoard();
-			gs = new GameScreen(game, this::onNewGame, engine);
+			gs = new GameScreen(game, this::onNewGame);
 			//screen.pack();
 			
-			ngw = new NewGameWindow(game,gs.getBoard(),engine);
+			ngw = new NewGameWindow(game,gs.getBoard(), gs.getEvalBar(),engines);
 			ngw.setPreferredSize(new Dimension(600,400));
 			ngw.setMaximumSize(new Dimension(600,400));
 			

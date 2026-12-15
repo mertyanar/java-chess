@@ -17,7 +17,7 @@ public class EvalBar extends JProgressBar implements GameEventListener{
 	private Game game;
 	private Engine engine;
 	
-	public EvalBar(Game game, Engine engine) {
+	public EvalBar(Game game) {
 		//setDarkColor(new Color(25,25,112));
 		//setLightColor(new Color(224,255,255));
 		this.game = game;
@@ -73,6 +73,9 @@ public class EvalBar extends JProgressBar implements GameEventListener{
 	}
 
 	public void refresh() {
+		if(engine == null) {
+			return;
+		}
 		setEvalValue(engine.getEval());
 		repaint();
 	}
@@ -123,5 +126,13 @@ public class EvalBar extends JProgressBar implements GameEventListener{
 	public void onRedoMove(String moveRedone) {
 		// TODO Auto-generated method stub
 		
+	}
+	
+	public void setEngine(Engine engine) {
+		this.engine = engine;
+	}
+	
+	public Engine getEngine() {
+		return engine;
 	}
 }

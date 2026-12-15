@@ -15,7 +15,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 	int currentEval = 0;
 	
 	boolean isGamePlaying = false;
-	boolean isGameLocal = true;
+	boolean isActive = false;
 	boolean isWhite = false;
 	
 	public boolean getWhite() {
@@ -31,6 +31,10 @@ public class CanavarEngine implements Engine, GameEventListener {
 		game.addGameEventListener(this);
 		
 		simulatedGame = new Game();
+	}
+	
+	public String toString() {
+		return "Canavar Engine";
 	}
 	
 	ArrayList<Move> getValidMoves(Game game) {
@@ -256,14 +260,14 @@ public class CanavarEngine implements Engine, GameEventListener {
 	}
 
 	@Override
-	public void setGameLocal(boolean isLocal) {
-		this.isGameLocal = isLocal;
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
 
 	}
 
 	@Override
-	public boolean getGameLocal() {
-		return isGameLocal;
+	public boolean getIsActive() {
+		return isActive;
 	}
 
 	@Override
@@ -287,17 +291,13 @@ public class CanavarEngine implements Engine, GameEventListener {
 	@Override
 	public void onGameStart(String boardFen) {
 		//simulatedGame.createBoardFromFen(boardFen);
-		if (isGameLocal) {
+		if (!isActive) {
 			return;
 		}
 		isGamePlaying = true;
 		if (isWhite) {
 			playMove();
 		}
-	}
-
-	public boolean isGameLocal() {
-		return isGameLocal;
 	}
 
 	@Override

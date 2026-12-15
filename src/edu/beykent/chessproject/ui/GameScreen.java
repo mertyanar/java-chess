@@ -21,11 +21,11 @@ public class GameScreen extends JPanel{
 	GameHistoryText ght;
 	EvalBar evalBar;
 	
-	public GameScreen(Game game, Runnable onNewGame, Engine engine) {
+	public GameScreen(Game game, Runnable onNewGame) {
 		optionsBar = new JPanel();
 		gameBoard = new GameBoardRenderer(game);
 		ght = new GameHistoryText(game);
-		evalBar = new EvalBar(game, engine);
+		evalBar = new EvalBar(game);
 		this.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
 		
@@ -96,5 +96,9 @@ public class GameScreen extends JPanel{
 	
 	public GameBoardRenderer getBoard() {
 		return gameBoard;
+	}
+	
+	public EvalBar getEvalBar() {
+		return evalBar;
 	}
 }

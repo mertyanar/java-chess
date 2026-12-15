@@ -10,7 +10,7 @@ public class StockfishEngine implements Engine{
 	private Game game;
 	private int elo;
 	private boolean isWhite;
-	private boolean isGameLocal;
+	private boolean isActive = false;
 	
 	//placeholer
 	private BufferedReader reader;
@@ -35,9 +35,9 @@ public class StockfishEngine implements Engine{
 		game.addGameEventListener(new GameEventAdapter() {
 			@Override
 			public void onGameStart(String fen) {
-				System.out.println("STARTED -> local: " + isGameLocal + " | engineIsWhite: " + isWhite);
+				System.out.println("STARTED -> engine is active: " + isActive + " | engineIsWhite: " + isWhite);
 				isgamePlaying = false;
-				if (isGameLocal) {
+				if (!isActive) {
 					return;
 				}
 				isgamePlaying = true;
@@ -59,6 +59,10 @@ public class StockfishEngine implements Engine{
 			}
 		});
 		
+	}
+	
+	public String toString() {
+		return "Stockfish Engine";
 	}
 	
 	public void setElo(int elo) {
@@ -84,12 +88,12 @@ public class StockfishEngine implements Engine{
 		this.isWhite = isWhite;
 	}
 
-	public boolean getGameLocal() {
-		return isGameLocal;
+	public boolean getIsActive() {
+		return isActive;
 	}
 
-	public void setGameLocal(boolean isGameLocal) {
-		this.isGameLocal = isGameLocal;
+	public void setActive(boolean isGameLocal) {
+		this.isActive = isGameLocal;
 	}
 	
 	private void playMove() {

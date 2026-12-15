@@ -13,8 +13,12 @@ public class OneMoveEvalEngine implements Engine, GameEventListener {
 	int currentEval = 0;
 	
 	boolean isGamePlaying = false;
-	boolean isGameLocal = true;
+	boolean isActive = false;
 	boolean isWhite = false;
+	
+	public String toString() {
+		return "One move evaluater engine";
+	}
 	
 	public boolean getWhite() {
 		return isWhite;
@@ -196,14 +200,14 @@ public class OneMoveEvalEngine implements Engine, GameEventListener {
 	}
 
 	@Override
-	public void setGameLocal(boolean isLocal) {
-		this.isGameLocal = isLocal;
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
 
 	}
 
 	@Override
-	public boolean getGameLocal() {
-		return isGameLocal;
+	public boolean getIsActive() {
+		return isActive;
 	}
 
 	@Override
@@ -227,17 +231,13 @@ public class OneMoveEvalEngine implements Engine, GameEventListener {
 	@Override
 	public void onGameStart(String boardFen) {
 		//simulatedGame.createBoardFromFen(boardFen);
-		if (isGameLocal) {
+		if (!isActive) {
 			return;
 		}
 		isGamePlaying = true;
 		if (isWhite) {
 			playMove();
 		}
-	}
-
-	public boolean isGameLocal() {
-		return isGameLocal;
 	}
 
 	@Override
