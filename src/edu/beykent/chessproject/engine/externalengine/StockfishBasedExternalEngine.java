@@ -1,11 +1,11 @@
-package edu.beykent.chessproject.engine.stockfishengine;
+package edu.beykent.chessproject.engine.externalengine;
 
 import edu.beykent.chessproject.engine.Engine;
 import edu.beykent.chessproject.game.*;
 import java.io.*;  //for talking with exe files
 import javax.swing.SwingUtilities; //for solving pieces reload bug
 
-public class StockfishEngine implements Engine{
+public class StockfishBasedExternalEngine implements Engine {
 
 	private Game game;
 	private int elo;
@@ -16,13 +16,14 @@ public class StockfishEngine implements Engine{
 	private BufferedReader reader;
 	private OutputStreamWriter writer;
 	private boolean isgamePlaying = false;
+	private double currentEval = 0.0;
 	
-	public StockfishEngine(Game game) {
+	public StockfishBasedExternalEngine(String enginePath, Game game){
 		this.game = game;
 		//placeholdr
 		
 		try {
-			Process p = new ProcessBuilder("engine/stockfish.exe").start();
+			Process p = new ProcessBuilder(enginePath).start();
 			reader = new BufferedReader(new InputStreamReader((p.getInputStream())));
 			writer = new OutputStreamWriter(p.getOutputStream());
 			send("uci");
@@ -97,17 +98,34 @@ public class StockfishEngine implements Engine{
 	}
 	
 	private void playMove() {
-		if (!isgamePlaying) {
+		if (!isgamePlaying || !isActive) {
 			return;
 		}
-		new Thread(() -> {
 			try {
 				String fen = game.getBoardAsFen().trim().replace("/ ", " ") + " KQkq - 0 1";
 				System.out.println("FEN: " + fen);
 				send("position fen " + fen);
 				send("go movetime 500");
+				
 				String line;
 				while ((line = reader.readLine()) != null) {
+					if (line.startsWith("info") && line.contains("score")) {
+						String[] parsedLine = line.split(" ");
+						double eval = 0;
+						for (int i = 0; i < parsedLine.length - 1; i++) {
+							if (parsedLine[i].equals("cp")) {
+								eval = Double.parseDouble(parsedLine[i+1])/ 100.0;
+								break;
+							} else if (parsedLine[i].equals("mate")) {
+								eval = 100;
+								break;
+							}
+						}
+						if(!isWhite) {
+							eval = -eval;
+						}
+					}
+					
 					if (line.startsWith("bestmove")) {
 						System.out.println("Stockfish played: " + line);
 						String move = line.split(" ")[1].substring(0, 4);
@@ -118,9 +136,8 @@ public class StockfishEngine implements Engine{
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
-		}).start();
 	}
-
+	
 	private void send(String cmd) {
 		try {
 			if (writer != null) {
