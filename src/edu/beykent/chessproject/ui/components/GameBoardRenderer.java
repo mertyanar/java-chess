@@ -19,24 +19,24 @@ import edu.beykent.chessproject.ui.UiUtils;
 
 public class GameBoardRenderer extends JPanel{
 	
-	boolean isGamePlaying;
-	boolean isPlayerWhite;
-	boolean isGameMultiplayer;
+	// Game board renderer settings
+	private Color darkColor = new Color(25,25,112);
+	private Color lightColor = new Color(224,255,255);
+	private Color highlightColor = new Color(65,105,225);
+	private Color checkColor = Color.RED;
 	
-	Game game;
+	private int rowAmount = 8;
+	private int columnAmount = 8;
 	
-	int rowAmount = 8;
-	int columnAmount = 8;
+	private boolean isGamePlaying;
+	private boolean isPlayerWhite;
+	private boolean isGameMultiplayer;
 	
-	String selectedCell;
-	String lastMoveFrom;
-	String lastMoveTo;
+	private Game game;
 	
-	Color darkColor;
-	Color lightColor;
-	Color highlightColor;
-	Color lastMoveHighlightColor;
-	Color checkColor;
+	private String selectedCell;
+	private String lastMoveFrom;
+	private String lastMoveTo;
 	
 	private int squareSize;
 	private int boardX;
@@ -44,18 +44,13 @@ public class GameBoardRenderer extends JPanel{
 	private int boardSize;
 	
 	//misc Images
-	Image circleTake;
-	Image circleValid;
+	private Image circleTake;
+	private Image circleValid;
 	
 	public GameBoardRenderer(Game game) {
 		this.isGamePlaying = false;
 		this.isPlayerWhite = true;
 		this.isGameMultiplayer = true;
-		
-		this.darkColor = new Color(25,25,112);
-		this.lightColor = new Color(224,255,255);
-		this.highlightColor = new Color(65,105,225);
-		this.checkColor = Color.RED;
 
 		this.game = game;
 		lastMoveFrom = "";
@@ -134,7 +129,7 @@ public class GameBoardRenderer extends JPanel{
 		this.paintImmediately(0, 0, getWidth(), getHeight());;
 	}
 	
-	String promotion() {
+	private String promotion() {
 		refresh();
 		String[] buttons = {"Queen", "Rook", "Bishop", "Knight"};
 		int choice = JOptionPane.showOptionDialog(null, "Select a piece to promote", "Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, buttons, null);

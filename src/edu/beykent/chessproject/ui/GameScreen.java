@@ -16,10 +16,10 @@ import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.ui.components.*;
 
 public class GameScreen extends JPanel{
-	JPanel optionsBar;
-	GameBoardRenderer gameBoard;
-	GameHistoryText ght;
-	EvalBar evalBar;
+	private JPanel optionsBar;
+	private GameBoardRenderer gameBoard;
+	private GameHistoryText ght;
+	private EvalBar evalBar;
 	
 	public GameScreen(Game game, Runnable onNewGame) {
 		optionsBar = new JPanel();

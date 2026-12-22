@@ -16,10 +16,10 @@ import edu.beykent.chessproject.game.*;
 import edu.beykent.chessproject.ui.components.NewGameWindow;
 
 public class UiMain extends JFrame {
-	Game game;
-	NewGameWindow ngw;
-	Engine selectedEngine;
-	GameScreen gs;
+	private Game game;
+	private NewGameWindow ngw;
+	private Engine selectedEngine;
+	private GameScreen gs;
 	
 	private void loadPieceImages() {
 		String pieceSpritesFolder = "/sprites/pieceSprites/";

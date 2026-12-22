@@ -86,12 +86,12 @@ public class CanavarEngine implements Engine, GameEventListener {
 		Move bestMove = moves.get(0);
 		for (Move move: moves) {
 			if (isWhite) {
-				if(move.eval > bestMove.eval) {
+				if(move.getEval() > bestMove.getEval()) {
 					bestMove = move;
 				}
 			}
 			else {
-				if(move.eval < bestMove.eval) {
+				if(move.getEval() < bestMove.getEval()) {
 					bestMove = move;
 				}
 			}
@@ -241,18 +241,6 @@ public class CanavarEngine implements Engine, GameEventListener {
 			}
 		}
 		return true;
-	}
-	
-	@Override
-	public void setElo(int elo) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public int getElo() {
-		// TODO Auto-generated method stub
-		return 0;
 	}
 
 	@Override

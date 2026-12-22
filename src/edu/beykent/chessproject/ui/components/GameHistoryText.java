@@ -20,13 +20,13 @@ import edu.beykent.chessproject.game.Game;
 import edu.beykent.chessproject.game.GameEventListener;
 
 public class GameHistoryText extends JPanel implements GameEventListener{
-	Font textFont = new Font(Font.MONOSPACED, Font.PLAIN, 24);
+	private Font textFont = new Font(Font.MONOSPACED, Font.PLAIN, 24);
 	
-	Game game;
-	JPanel gridPanel;
-	JScrollPane scrollPane;
+	private Game game;
+	private JPanel gridPanel;
+	private JScrollPane scrollPane;
 	
-	GridBagConstraints gridSettings;
+	private GridBagConstraints gridSettings;
 	
 	public GameHistoryText(Game game) {	
 		this.game = game;
@@ -36,7 +36,6 @@ public class GameHistoryText extends JPanel implements GameEventListener{
 		this.setLayout(new BorderLayout());
 		
 		gridPanel = new JPanel();
-		//gridPanel.setLayout(new GridLayout(0,3,5,2));
 		gridPanel.setLayout(new GridBagLayout());
 		gridPanel.setOpaque(false);
 		

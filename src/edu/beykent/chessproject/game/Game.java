@@ -37,6 +37,8 @@ import edu.beykent.chessproject.game.pieces.*;
 	void onUnderCheck(String team); // team = W (White), B (Black)
 	void onPieceMoved(String movedFrom, String movedTo, String promotedTo); //promatedTo is "" if piece hasnt
 	promated to another piece
+	void onUndoMove(String undoneMove, String lastMove);
+	void onRedoMove(String redoneMove);
 *  
 *  Functions:
 *  -Functions for turn order
@@ -61,9 +63,14 @@ import edu.beykent.chessproject.game.pieces.*;
 *	public boolean isBlackInCheck()
 	public Boolean hasLegalMoves(Boolean isWhite)
 	public String positionToUCI(int row, int column) // Returns the move in UCI style like d2 
+	public String getWhiteKingPosition() returns white king pos in UCI
+	public String getBlackKingPosition()
+	public boolean getIsPieceWhite(String input)
 *
 *  -Functions for UI settings (No piece has image to represent and path for their images must be declared using these functions)
 *   public Image getPieceImage(String input) // Returns an Image to represent the piece. Can be used to create an ui
+*   public Image getImageFromChar(char c) // Get the piece image represeted by char. For example 'B' for white bishop 'b' for black bishop
+*   public Image getImageFromChar(char c, boolean isWhite) // The images color returned by the func can also be overwriten 
 *   public Image getWhitePawnSprite() 
 *	public void setWhitePawnSprite(Image whitePawnSprite) 
 *	public Image getWhiteBishopSprite() 
@@ -93,25 +100,25 @@ import edu.beykent.chessproject.game.pieces.*;
 
 
 public class Game {
-	ArrayList<GameEventListener> gameEventListenersHP;
-	ArrayList<GameEventListener> gameEventListeners;
-	ArrayList<GameEventListener> gameEventListenersLP;
-	ArrayList<Move> moveHistory;
-	ArrayList<Move> redoHistory;
-	Piece[][] board;
-	boolean isWhitesTurn;
+	private ArrayList<GameEventListener> gameEventListenersHP;
+	private ArrayList<GameEventListener> gameEventListeners;
+	private ArrayList<GameEventListener> gameEventListenersLP;
+	private ArrayList<Move> moveHistory;
+	private ArrayList<Move> redoHistory;
+	private Piece[][] board;
+	private boolean isWhitesTurn;
 	
-	int whiteKingRow;
-	int whiteKingColumn;
+	private int whiteKingRow;
+	private int whiteKingColumn;
 	
-	int blackKingRow;
-	int blackKingColumn;
+	private int blackKingRow;
+	private int blackKingColumn;
 	
-	int halfMoveCounter;
-	int fullMoveCounter;
+	private int halfMoveCounter;
+	private int fullMoveCounter;
 	
-	String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-	ArrayList<String> positionHistory;
+	private String defaultGameBoardFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	private ArrayList<String> positionHistory;
 	
 	public Game() {
 		this("");
@@ -188,7 +195,6 @@ public class Game {
 		return getImageFromChar(Character.toLowerCase(fenChar));
 	}
 	
-	//TODO: Add this to documentation as well
 	public Image getImageFromChar(char fenChar) {
 		switch(fenChar) {
 		case 'P':
@@ -343,7 +349,6 @@ public class Game {
 		return moveHistoryString;
 	}
 	
-	// TODO: Fix pgi
 	public String getMoveHistoryAsPgi() {
 		String moveHistoryString = "";
 		int turnNum = 0;
@@ -523,7 +528,7 @@ public class Game {
 		}
 		return piece.getPieceChar();
 	}
-	//TODO: ADD TO DOCUMENTATİION + UCI FUNCTIONS ADD THEM TOO
+	
 	public boolean getIsPieceWhite(String input) {
 		input = input.replace(" ","");
 		int inputColumn = (int)(input.charAt(0)) - (int)'a';
@@ -579,7 +584,6 @@ public class Game {
 		return isPieceUnderAttack(false, blackKingRow, blackKingColumn);
 	}
 	
-	//TODO: Add to docum
 	public String getWhiteKingPosition() {
 		String pos = positionToUci(whiteKingRow,whiteKingColumn);
 		return pos;
@@ -671,7 +675,7 @@ public class Game {
         evaluateGameState();
     }
 	
-	void applyCastlingRights(String castlingRights) {
+	private void applyCastlingRights(String castlingRights) {
 		if(!castlingRights.contains("K") && board[7][7] instanceof Rook) {
 			board[7][7].moved();
 		}
@@ -686,7 +690,7 @@ public class Game {
 		}
 	}
 	
-	void applyEnPassant(String enPassant) {
+	private void applyEnPassant(String enPassant) {
 		int col = enPassant.charAt(0) - 'a';
 		int targetRow = 8 - (enPassant.charAt(1) - '0');
 		Boolean isWhite = false;
@@ -780,7 +784,7 @@ public class Game {
 		return gameState;
 	}
 	
-	boolean threeMoveRepitition() {
+	private boolean threeMoveRepitition() {
 		String currentBoardState = getBoardAsFen();
 		int boardRep = 0;
 		for (Move move: moveHistory) {
@@ -794,18 +798,18 @@ public class Game {
 		return (boardRep >= 3);
 	}
 	
-	boolean fiftyMoveRuleCheck() {
+	private boolean fiftyMoveRuleCheck() {
 		if (halfMoveCounter > 99) {
 			return true;
 		}
 		return false;
 	}
 	
-	void deletePiece(int row, int column) {
+	private void deletePiece(int row, int column) {
 		setPiece('-',row,column);
 	}
 	
-	void setPiece(char fenChar, int row, int column) {
+	private void setPiece(char fenChar, int row, int column) {
 		char columnChar = columnToUci(column);
 		switch(fenChar) {
 		case 'P':
@@ -854,40 +858,40 @@ public class Game {
 		}
 	}
 	
-	Piece getPiece(int row, int column) {
+	private Piece getPiece(int row, int column) {
 		return board[row][column];
 	}
 	
-	void setPiece(Piece piece, int row, int column) {
+	private void setPiece(Piece piece, int row, int column) {
 		board[row][column] = piece;
 	}
 	
-	Image getPieceImage(int row, int column) {
+	private Image getPieceImage(int row, int column) {
 		if(getPiece(row,column) == null) {
 			return null;
 		}
 		return getPiece(row,column).getImage();
 	}
 	
-	String getPieceText(int row, int column) {
+	private String getPieceText(int row, int column) {
 		if(getPiece(row,column) == null) {
 			return "";
 		}
 		return getPiece(row,column).toString();
 	}
 	
-	boolean isPointNotInBoard(int point) {
+	private boolean isPointNotInBoard(int point) {
 		if (point < 8 && point > -1) {
 			return false;
 		}
 		return true;
 	}
 	
-	boolean isSimulatedMoveValid(int fromRow, int fromColumn, int toRow, int toColumn) {
+	private boolean isSimulatedMoveValid(int fromRow, int fromColumn, int toRow, int toColumn) {
 		return (getSimulatedValidMove(fromRow,fromColumn,toRow,toColumn) != null);
 	}
 
-	Move getSimulatedValidMove(int fromRow, int fromColumn, int toRow, int toColumn) {
+	private Move getSimulatedValidMove(int fromRow, int fromColumn, int toRow, int toColumn) {
 		if (fromRow == toRow && fromColumn == toColumn) {
 			return null;
 		}
@@ -976,7 +980,7 @@ public class Game {
 		return null;
 	}
 	
-	Move getMove(int fromRow, int fromColumn, int toRow, int toColumn) {
+	private Move getMove(int fromRow, int fromColumn, int toRow, int toColumn) {
 		if(isPointNotInBoard(fromRow) || isPointNotInBoard(fromColumn) || isPointNotInBoard(toRow) || isPointNotInBoard(toColumn)) {
 			return null;
 		}
@@ -990,7 +994,7 @@ public class Game {
 		return getSimulatedValidMove(fromRow,fromColumn,toRow,toColumn);
 	}
 	
-	boolean isMoveValid(int fromRow, int fromColumn, int toRow, int toColumn) {
+	private boolean isMoveValid(int fromRow, int fromColumn, int toRow, int toColumn) {
 		if(isPointNotInBoard(fromRow) || isPointNotInBoard(fromColumn) || isPointNotInBoard(toRow) || isPointNotInBoard(toColumn)) {
 			return false;
 		}
@@ -1004,7 +1008,7 @@ public class Game {
 		return isSimulatedMoveValid(fromRow,fromColumn,toRow,toColumn);
 	}
 	
-	String solveConflict(int fromRow, int fromColumn, int toRow, int toColumn, boolean isWhite, String charRep) {
+	private String solveConflict(int fromRow, int fromColumn, int toRow, int toColumn, boolean isWhite, String charRep) {
 		String conflictName = "";
 		Piece mainPiece = getPiece(fromRow,fromColumn); 
 		boolean conflictFound = false;
@@ -1053,7 +1057,7 @@ public class Game {
 		return conflictName;
 	}
 	
-	void playMove(int fromRow, int fromColumn, int toRow, int toColumn, String toPromoteTo) {
+	private void playMove(int fromRow, int fromColumn, int toRow, int toColumn, String toPromoteTo) {
 		Move move = getMove(fromRow,fromColumn,toRow,toColumn);
 		if (move == null) {
 			return;
@@ -1062,7 +1066,7 @@ public class Game {
 		playMove(move);
 	}
 	
-	void playMove(int fromRow, int fromColumn, int toRow, int toColumn) {
+	private void playMove(int fromRow, int fromColumn, int toRow, int toColumn) {
 		Move move = getMove(fromRow,fromColumn,toRow,toColumn);
 		if (move == null) {
 			return;
@@ -1070,7 +1074,7 @@ public class Game {
 		playMove(move);
 	}
 	
-	void playMove(Move move) {
+	private void playMove(Move move) {
 		if (move == null) {
 			return;
 		}
@@ -1176,7 +1180,7 @@ public class Game {
 		
 	}
 
-	boolean isPieceUnderAttack(boolean isWhite, int row, int column) {
+	private boolean isPieceUnderAttack(boolean isWhite, int row, int column) {
 		for(int r = 0; r < 8; r++) {
 			for(int c = 0; c < 8; c++) {
 				if(getPiece(r,c) == null || getPiece(r,c).getIsWhite() == isWhite) {
@@ -1191,7 +1195,7 @@ public class Game {
 	
 	
 	//Event Handling
-	String onPromotionEvent() {
+	private String onPromotionEvent() {
 		if (gameEventListeners.isEmpty()) {
 			return "";
 		}
@@ -1220,7 +1224,7 @@ public class Game {
 		return promoteToPiece;
 	}
 	
-	void onGameOverEvent(String gameOverState) {
+	private void onGameOverEvent(String gameOverState) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1235,7 +1239,7 @@ public class Game {
 		}
 	}
 
-	void onPieceTakenEvent(String takenAt) {
+	private void onPieceTakenEvent(String takenAt) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1250,7 +1254,7 @@ public class Game {
 		}
 	}
 
-	void onGameStartEvent(String boardFen) {
+	private void onGameStartEvent(String boardFen) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1265,7 +1269,7 @@ public class Game {
 		}
 	}
 
-	void onUnderCheckEvent(String team) {
+	private void onUnderCheckEvent(String team) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1280,7 +1284,7 @@ public class Game {
 		}
 	}
 	
-	void onPieceMovedEvent(String from, String to, String promatedTo, boolean isWhite) {
+	private void onPieceMovedEvent(String from, String to, String promatedTo, boolean isWhite) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1295,7 +1299,7 @@ public class Game {
 		}
 	}
 	
-	void onUndoEvent(String undoneMove, String lastMove) {
+	private void onUndoEvent(String undoneMove, String lastMove) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1310,7 +1314,7 @@ public class Game {
 		}
 	}
 	
-	void onRedoEvent(String redoneMove) {
+	private void onRedoEvent(String redoneMove) {
 		if (gameEventListeners.isEmpty()) {
 			return;
 		}
@@ -1363,7 +1367,7 @@ public class Game {
 		}
 	}
 	
-	String getBoardAsPrintableStringRep() {
+	private String getBoardAsPrintableStringRep() {
 		String boardRep = " _a__b__c__d__e__f__g__h_ \n";
 		for (int r = 0; r < 8; r++) {
 			boardRep += (8 - r);
@@ -1394,7 +1398,7 @@ public class Game {
 		visualizePieceMovement(inputRow, inputColumn);
 	}
 	
-	void visualizePieceMovement(int row, int column) {
+	private void visualizePieceMovement(int row, int column) {
 		if (isPointNotInBoard(row) || isPointNotInBoard(column)) {
 			System.out.println("Point is not in the board");
 			printBoard();

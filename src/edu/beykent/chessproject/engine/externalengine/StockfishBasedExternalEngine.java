@@ -1,11 +1,11 @@
 package edu.beykent.chessproject.engine.externalengine;
 
-import edu.beykent.chessproject.engine.Engine;
+import edu.beykent.chessproject.engine.EngineWithEloSettings;
 import edu.beykent.chessproject.game.*;
 import java.io.*;  //for talking with exe files
 import javax.swing.SwingUtilities; //for solving pieces reload bug
 
-public class StockfishBasedExternalEngine implements Engine {
+public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 
 	private Game game;
 	private int elo;

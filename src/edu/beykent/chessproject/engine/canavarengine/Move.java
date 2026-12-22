@@ -1,11 +1,11 @@
 package edu.beykent.chessproject.engine.canavarengine;
 
 class Move{
-	String from;
-	String to;
-	String promotedTo;
-	int eval;
-	boolean isWhite;
+	private String from;
+	private String to;
+	private String promotedTo;
+	private int eval;
+	private boolean isWhite;
 
 	public boolean isWhite() {
 		return isWhite;

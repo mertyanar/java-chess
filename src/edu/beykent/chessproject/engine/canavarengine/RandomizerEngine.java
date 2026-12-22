@@ -84,18 +84,6 @@ public class RandomizerEngine implements Engine, GameEventListener {
 			return;
 		}
 	}
-	
-	@Override
-	public void setElo(int elo) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public int getElo() {
-		// TODO Auto-generated method stub
-		return 0;
-	}
 
 	@Override
 	public double getEval() {

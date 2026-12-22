@@ -19,9 +19,7 @@ public abstract class GameEventAdapter implements GameEventListener{
 	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite){
 		return;
 	}
-	// Not implemented yet
-	// void onUndoMove();
-	// void onRedoMove();
+	
 	public void onUndoMove(String undoneMove, String lastMove) {
 		return;
 	}

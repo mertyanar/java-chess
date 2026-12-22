@@ -23,6 +23,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import edu.beykent.chessproject.engine.Engine;
+import edu.beykent.chessproject.engine.EngineWithEloSettings;
 import edu.beykent.chessproject.game.Game;
 
 public class NewGameWindow extends JPanel {
@@ -35,6 +36,7 @@ public class NewGameWindow extends JPanel {
 	private EvalBar evalBar;
 	private Engine[] engines;
 	private Engine selectedEngine;
+	private JPanel eloSettingsPanel;
 	
 	private JTextField fenStringInput;
 	private JTextField difficultyTextInput;
@@ -70,7 +72,8 @@ public class NewGameWindow extends JPanel {
 		contentPanel.add(createFenPanel());
 		contentPanel.add(Box.createVerticalStrut(COMPONENT_DISTANCE));
 		
-		contentPanel.add(createEloPanel());
+		eloSettingsPanel = createEloPanel();
+		contentPanel.add(eloSettingsPanel);
 		contentPanel.add(Box.createVerticalStrut(COMPONENT_DISTANCE));
 
 		contentPanel.add(createGameModeSelectionPanel());
@@ -112,6 +115,7 @@ public class NewGameWindow extends JPanel {
 				JComboBox cb = (JComboBox)(e.getSource());
 				System.out.print(cb.getSelectedIndex());
 				selectedEngine = engines[cb.getSelectedIndex()];
+				eloSettingsPanel.setVisible(selectedEngine instanceof EngineWithEloSettings);
 			}
 		});
 
@@ -148,6 +152,8 @@ public class NewGameWindow extends JPanel {
 		eloPanel.add(difficultySlider,BorderLayout.CENTER);
 		eloPanel.add(difficultyTextInput,BorderLayout.EAST);
 		eloPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, eloPanel.getPreferredSize().height));
+		
+		eloPanel.setVisible(selectedEngine instanceof EngineWithEloSettings);
 		return eloPanel;
 	}
 	
@@ -213,7 +219,9 @@ public class NewGameWindow extends JPanel {
 		else {
 			gameBoard.setBlackTeam();
 		}
-		selectedEngine.setElo(elo);
+		if(selectedEngine instanceof EngineWithEloSettings eloEngine) {
+			eloEngine.setElo(elo);
+		}
 		selectedEngine.setIsWhite(!isGameWhite);
 		for (Engine e: engines) {
 			if(e.equals(selectedEngine)) {

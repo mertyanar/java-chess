@@ -4,16 +4,32 @@ import java.util.Scanner;
 
 import edu.beykent.chessproject.game.*;
 
-public class TerminalMain implements GameEventListener{
+public class TerminalMain{
 	String isGameOver;
-	//This is for debug reasons change later
+	
+	/*
+	 * This class have been used to test the game class and its no longer used
 	public static void main(String[] args) {
 		new TerminalMain();
-	}
+	}*/
 	
 	public TerminalMain() {
 		Game game = new Game();
-		game.addGameEventListener(this);
+		game.addGameEventListener(new GameEventAdapter() {
+			@Override
+			public String onPromotion() {
+				Scanner askForPromoScanner = new Scanner(System.in);
+				System.out.print("Promote to: ");
+				String result = askForPromoScanner.nextLine();
+				askForPromoScanner.close();
+				return result;
+			}
+
+			@Override
+			public void onGameOver(String gameState) {
+				isGameOver = gameState;
+			}
+		});
 		
 		Scanner sc = new Scanner(System.in);
 		System.out.print("Enter a FEN String (leave empty for deafult board): ");
@@ -43,56 +59,5 @@ public class TerminalMain implements GameEventListener{
 			game.playMove(from+to);
 		}
 		sc.close();
-	}
-
-	@Override
-	public void onPieceTaken(String takenOn) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onGameStart(String fen) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public String onPromotion() {
-		Scanner askForPromoScanner = new Scanner(System.in);
-		System.out.print("Promote to: ");
-		String result = askForPromoScanner.nextLine();
-		askForPromoScanner.close();
-		return result;
-	}
-
-	@Override
-	public void onGameOver(String gameState) {
-		isGameOver = gameState;
-		
-	}
-
-	@Override
-	public void onUnderCheck(String team) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean isWhite) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onUndoMove(String undoneMove, String lastMove) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onRedoMove(String moveRedone) {
-		// TODO Auto-generated method stub
-		
 	}
 }

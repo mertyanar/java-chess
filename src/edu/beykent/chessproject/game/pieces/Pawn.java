@@ -4,7 +4,7 @@ import edu.beykent.chessproject.game.Move;
 import edu.beykent.chessproject.game.PieceSprites;
 
 public class Pawn extends Piece {
-	char startingColumn;
+	private char startingColumn;
 	
 	public Pawn(boolean isWhite,char startingColumn) {
 		this.startingColumn = startingColumn;

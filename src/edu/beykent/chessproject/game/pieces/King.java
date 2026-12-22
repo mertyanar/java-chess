@@ -2,8 +2,7 @@ package edu.beykent.chessproject.game.pieces;
 
 import edu.beykent.chessproject.game.Move;
 import edu.beykent.chessproject.game.PieceSprites;
-//TODO: add this kind of commenting to other classes too
-//TODO: I WILL %100 FORGET IT THO
+
 public class King extends Piece {
 	public King(boolean isWhite) {
 		super(isWhite,"K");
