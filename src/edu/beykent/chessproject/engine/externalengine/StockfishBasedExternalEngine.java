@@ -12,15 +12,13 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 	private boolean isWhite;
 	private boolean isActive = false;
 	
-	//placeholer
 	private BufferedReader reader;
 	private OutputStreamWriter writer;
-	private boolean isgamePlaying = false;
+	private boolean isGamePlaying = false;
 	private double currentEval = 0.0;
 	
 	public StockfishBasedExternalEngine(String enginePath, Game game){
 		this.game = game;
-		//placeholdr
 		
 		try {
 			Process p = new ProcessBuilder(enginePath).start();
@@ -32,16 +30,15 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 			e.printStackTrace();
 		}
 			
-		//placeholder
 		game.addGameEventListener(new GameEventAdapter() {
 			@Override
 			public void onGameStart(String fen) {
 				System.out.println("STARTED -> engine is active: " + isActive + " | engineIsWhite: " + isWhite);
-				isgamePlaying = false;
+				isGamePlaying = false;
 				if (!isActive) {
 					return;
 				}
-				isgamePlaying = true;
+				isGamePlaying = true;
 				if (isWhite) {
 					playMove();
 				}
@@ -49,6 +46,10 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 
 			@Override
 			public void onPieceMoved(String movedFrom, String movedTo, String promotedTo, boolean movedIsWhite) {
+				if (!isActive || !isGamePlaying) {
+					return;
+				}
+				
 				if (isWhite != movedIsWhite) {
 					playMove();
 				}
@@ -56,7 +57,14 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 
 			@Override
 			public void onGameOver(String gameState) {
-				isgamePlaying = false;
+				isGamePlaying = false;
+			}
+
+			@Override
+			public void onUndoMove(String undoneMove, String lastMove) {
+				if(isActive) {
+					isGamePlaying = true;
+				}
 			}
 		});
 		
@@ -78,7 +86,7 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 	}
 	
 	public double getEval() {
-		return 0;
+		return currentEval;
 	}
 	
 	public boolean getIsWhite() {
@@ -98,7 +106,7 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 	}
 	
 	private void playMove() {
-		if (!isgamePlaying || !isActive) {
+		if (!isGamePlaying || !isActive) {
 			return;
 		}
 			try {
@@ -124,7 +132,10 @@ public class StockfishBasedExternalEngine implements EngineWithEloSettings {
 						if(!isWhite) {
 							eval = -eval;
 						}
+						
+						currentEval = eval;
 					}
+					
 					
 					if (line.startsWith("bestmove")) {
 						System.out.println("Stockfish played: " + line);

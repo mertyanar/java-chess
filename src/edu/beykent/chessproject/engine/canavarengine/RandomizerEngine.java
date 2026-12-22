@@ -160,8 +160,9 @@ public class RandomizerEngine implements Engine, GameEventListener {
 
 	@Override
 	public void onUndoMove(String undoneMove, String lastMove) {
-		// TODO Auto-generated method stub
-		
+		if(isActive) {
+			isGamePlaying = true;
+		}
 	}
 
 	@Override

@@ -19,14 +19,6 @@ public class CanavarEngine implements Engine, GameEventListener {
 	boolean isGamePlaying = false;
 	boolean isActive = false;
 	boolean isWhite = false;
-	
-	public boolean getWhite() {
-		return isWhite;
-	}
-	
-	public void setWhite(boolean isWhite) {
-		this.isWhite = isWhite;
-	}
 
 	public CanavarEngine(Game game) {
 		this.game = game;
@@ -48,7 +40,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 			for (int fromColumn = 0; fromColumn < 8; fromColumn++) {
 				String from = game.positionToUci(fromRow, fromColumn);
 				String piece = game.getPiece(from);
-				if (piece == null || piece.isBlank()) {
+				if (piece == null || piece.isBlank() || game.getIsPieceWhite(from) != game.getIsWhitesTurn()) {
 					continue;
 				}
 				for (int toRow = 0; toRow < 8; toRow++) {
@@ -72,15 +64,15 @@ public class CanavarEngine implements Engine, GameEventListener {
 	}
 	
 	void playMove() {
-		if (!isGamePlaying) {
+		if (!isGamePlaying || !isActive) {
 			return;
 		}
 		ArrayList<Move> moves = getValidMoves(game);
-		Collections.shuffle(moves);
 		if (moves == null || moves.isEmpty()) {
 			return;
 		}
-		
+
+		Collections.shuffle(moves);
 		evalMoves(moves);
 		
 		Move bestMove = moves.get(0);
@@ -122,8 +114,7 @@ public class CanavarEngine implements Engine, GameEventListener {
 		}
 	}
 	
-	//https://www.geeksforgeeks.org/dsa/minimax-algorithm-in-game-theory-set-4-alpha-beta-pruning/
-	// + Writing this at 00:13 too sleepy to check ngl 
+	//Credits to https://www.geeksforgeeks.org/dsa/minimax-algorithm-in-game-theory-set-4-alpha-beta-pruning/
 	int minimax(Game game, Move move, int depth, int alpha, int beta, boolean isMaximizingPlayer) {
 		simulatedGame.playMove(move.toString());
 		
@@ -318,8 +309,9 @@ public class CanavarEngine implements Engine, GameEventListener {
 
 	@Override
 	public void onUndoMove(String undoneMove, String lastMove) {
-		isGamePlaying = true;
-		
+		if(isActive) {
+			isGamePlaying = true;
+		}
 	}
 
 	@Override
